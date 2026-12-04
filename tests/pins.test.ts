@@ -35,17 +35,29 @@ describe('pinHtml', () => {
     expect(el.classList.contains('pin--empty')).toBe(true);
   });
 
+  it('puts a check on the pin of a visited restaurant', () => {
+    const el = render(pinHtml(restaurant(), true));
+    expect(el.classList.contains('pin--visited')).toBe(true);
+    expect(el.querySelector('.pin__check')).not.toBeNull();
+    expect(render(pinHtml(restaurant())).querySelector('.pin__check')).toBeNull();
+  });
+
   it('escapes the restaurant name', () => {
     expect(pinHtml(restaurant({ name: 'A<b>' }))).toContain('A&lt;b&gt;');
   });
 
-  it('shows a drop pin with no image for Bib and recommended restaurants', () => {
-    for (const category of ['bib', 'recommended'] as const) {
+  it('shows a photo for every category', () => {
+    for (const category of ['two-stars', 'one-star', 'bib', 'recommended'] as const) {
       const el = render(pinHtml(restaurant({ category })));
-      expect(el.classList.contains('pin--drop')).toBe(true);
-      expect(el.querySelector('img')).toBeNull();
-      expect(el.querySelector('svg')).not.toBeNull();
+      expect(el.classList.contains('pin--photo')).toBe(true);
+      expect(el.classList.contains(`pin--${category}`)).toBe(true);
+      expect(el.querySelector('img')).not.toBeNull();
     }
+  });
+
+  it('marks Bib Gourmand with a B badge and recommended with no badge', () => {
+    expect(render(pinHtml(restaurant({ category: 'bib' }))).querySelector('.pin__badge')!.textContent).toBe('B');
+    expect(render(pinHtml(restaurant({ category: 'recommended' }))).querySelector('.pin__badge')).toBeNull();
   });
 
   it('gives the pin a pointer at the bottom, so the tip marks the place', () => {
@@ -54,5 +66,7 @@ describe('pinHtml', () => {
     const drop = pinSize('bib');
     expect(drop.anchor).toEqual([drop.width / 2, drop.height]);
     expect(pinSize('two-stars').width).toBeGreaterThan(star.width);
+    expect(star.width).toBeGreaterThan(drop.width);
+    expect(drop.width).toBeGreaterThan(pinSize('recommended').width);
   });
 });

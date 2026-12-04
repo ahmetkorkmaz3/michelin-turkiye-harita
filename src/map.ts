@@ -16,7 +16,18 @@ export interface MapApi {
   focusUser(lat: number, lng: number): boolean;
   /** Asks the browser for the user's location, then calls focusUser. */
   locate(): void;
+  /** Calls `cb` now and after each pan or zoom, with the visible area and its centre. */
+  onViewChange(cb: (box: L.LatLngBounds, center: [number, number]) => void): void;
+  /** Marks the pin of one restaurant (or the group it is in). Null removes the mark. */
+  highlight(id: string | null): void;
+  /** Zooms to one restaurant so its own pin shows, and marks the pin. Gives false for an unknown id. */
+  focusRestaurant(id: string): boolean;
+  /** Puts a check on the pins of the restaurants the user went to. */
+  setVisited(ids: Set<string>): void;
 }
+
+/** The zoom for one restaurant from the list: close enough to see the streets around it. */
+const FOCUS_ZOOM = 16;
 
 /** How many of the nearest restaurants the map shows around the user. */
 const NEAR_COUNT = 6;
@@ -75,10 +86,14 @@ interface PinMarker extends L.Marker {
 
 const isActivateKey = (e: KeyboardEvent): boolean => e.key === 'Enter' || e.key === ' ';
 
-function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker {
+function pinIcon(r: Restaurant, visited = false): L.DivIcon {
   const size = pinSize(r.category);
+  return L.divIcon({ html: pinHtml(r, visited), className: 'pin-icon', iconSize: [size.width, size.height], iconAnchor: size.anchor });
+}
+
+function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker {
   const marker = L.marker([r.lat, r.lng], {
-    icon: L.divIcon({ html: pinHtml(r), className: 'pin-icon', iconSize: [size.width, size.height], iconAnchor: size.anchor }),
+    icon: pinIcon(r),
     keyboard: true,
     title: r.name,
     riseOnHover: true,
@@ -160,6 +175,9 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
   window.setTimeout(() => el.classList.add('map--ready'), 1200);
 
   let userMarker: L.Marker | null = null;
+  const byId = new Map(markers.map((m) => [m.restaurant.id, m]));
+  let marked: { el: HTMLElement; pin: PinMarker | null } | null = null;
+  const visitedNow = new Set<string>();
 
   const api: MapApi = {
     focusUser(lat, lng) {
@@ -192,6 +210,70 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
       );
+    },
+    onViewChange(cb) {
+      const send = () => {
+        const c = map.getCenter();
+        cb(map.getBounds(), [c.lat, c.lng]);
+      };
+      map.on('moveend', send);
+      send();
+    },
+    highlight(id) {
+      if (marked) {
+        marked.el.classList.remove('is-highlight');
+        // Only a single pin moves to the front. Put it back in its place.
+        marked.pin?.setZIndexOffset(isStarred(marked.pin.restaurant.category) ? 1000 : 0);
+        marked = null;
+      }
+      const m = id ? byId.get(id) : undefined;
+      if (!m) return;
+      // A pin in a group is not on the map. Then the group gets the mark.
+      const shown = (starred.hasLayer(m) ? m : (clustered.getVisibleParent(m) as L.Marker | null)) ?? null;
+      const el = shown?.getElement()?.firstElementChild as HTMLElement | null | undefined;
+      if (!shown || !el) return;
+      el.classList.add('is-highlight');
+      if (shown === m) m.setZIndexOffset(5000);
+      marked = { el, pin: shown === m ? m : null };
+    },
+    focusRestaurant(id) {
+      const m = byId.get(id);
+      if (!m) return false;
+      api.highlight(null);
+      // After a zoom the group layer adds its pins with a short animation.
+      // Try again a few times until the pin is on the page.
+      const mark = (tries: number) => {
+        api.highlight(id);
+        if (!marked?.pin && tries > 0) window.setTimeout(() => mark(tries - 1), 150);
+      };
+      // A long flight passes through other zoom levels. Leaflet then keeps an old tile level
+      // with the wrong position, and the map shows no streets. A reset without animation draws the tiles again.
+      const far = !map.getBounds().contains(m.getLatLng());
+      const done = () => {
+        if (far) map.setView(map.getCenter(), map.getZoom(), { animate: false });
+        // A pin can still be in a group (two restaurants in one building). Then open the group.
+        if (!starred.hasLayer(m) && clustered.hasLayer(m) && clustered.getVisibleParent(m) !== m) {
+          clustered.zoomToShowLayer(m, () => mark(6));
+        } else mark(6);
+      };
+      map.once('moveend', done);
+      map.flyTo(m.getLatLng(), Math.max(map.getZoom(), FOCUS_ZOOM), { duration: 0.8 });
+      // flyTo to the same view fires no moveend in some cases. Mark the pin at once as well.
+      api.highlight(id);
+      return true;
+    },
+    setVisited(ids) {
+      for (const m of markers) {
+        const id = m.restaurant.id;
+        const on = ids.has(id);
+        if (on === visitedNow.has(id)) continue;
+        if (on) visitedNow.add(id);
+        else visitedNow.delete(id);
+        const wasMarked = marked?.pin === m;
+        m.setIcon(pinIcon(m.restaurant, on));
+        // The new icon is a new element. Put the mark on it again.
+        if (wasMarked) api.highlight(id);
+      }
     },
     addLand(geo) {
       map.attributionControl.addAttribution('geoBoundaries (CC BY-SA)');
