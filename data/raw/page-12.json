@@ -1,0 +1,402 @@
+[
+  {
+    "id": "1208202",
+    "lat": "37.1356417",
+    "lng": "27.3806702",
+    "name": "Maçakızı",
+    "href": "/tr/tr/mugla/bodrum_2806351/restaurant/macakızı",
+    "footer": [
+      "Bodrum, Turkey",
+      "₺₺₺₺ · Modern Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/b06db6cc57414eb2bbb30c5384f0c5ae.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/864c58c2023945d3a41b08fa7b8f828e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/58e228a483324786b121db930389e2d5.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/660f316c386e47c8adda6c1c149c94da.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/62396a19ff5d412dbe56bc37d75e41f6.jpeg"
+    ]
+  },
+  {
+    "id": "1213287",
+    "lat": "37.1149719",
+    "lng": "27.3254393",
+    "name": "Mezra Yalıkavak",
+    "href": "/tr/tr/mugla/bodrum_2806351/restaurant/mezra-yalıkavak",
+    "footer": [
+      "Bodrum, Turkey",
+      "₺₺₺₺ · Market Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/fcbd695e69e2408caf5b1db7f0840ad2.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/b1560b246b724be992748584b1f1acf1.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/505d8fca0fd14e75a7de2a56bdfc9c5a.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/5289599446ba4cbfa18b97a7617c08cb.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/046c173f83e04fbeb64ae3b906ccc2ba.jpeg"
+    ]
+  },
+  {
+    "id": "1208228",
+    "lat": "37.1149915",
+    "lng": "27.3109897",
+    "name": "Kitchen By Osman Sezener",
+    "href": "/tr/tr/mugla/bodrum_2806351/restaurant/kitchen-1208228",
+    "footer": [
+      "Bodrum, Turkey",
+      "₺₺₺₺ · Modern Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/1f6dd82b77b44ba0be87528d53bd2b1a.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/bacaf132e42d4ffe99e7395adf13dde6.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ad05d36b145d4df1bc331819495c998f.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/4b490ae225b04ce083e41bd67d58ef9b.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/44e113379eea46f4a3c731e5076b43e7.jpeg"
+    ]
+  },
+  {
+    "id": "1213087",
+    "lat": "38.3193131",
+    "lng": "26.7672542",
+    "name": "Narımor",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/narımor",
+    "footer": [
+      "Izmir, Turkey",
+      "₺₺₺₺ · Türk Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/beb47cb2486e41d589b2f4a50ada11fa.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/012b9b83ad1c4212ba6e2b622c269cb9.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/cc79284182df4325b918a076cd4e5398.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/6b896e2acb6748038418c629c73e1eda.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/1966c23db0dc47569176e8184d83e40a.jpeg"
+    ]
+  },
+  {
+    "id": "1208004",
+    "lat": "38.3446199",
+    "lng": "26.7616803",
+    "name": "OD Urla",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/od-urla",
+    "footer": [
+      "Izmir, Turkey",
+      "₺₺₺ · Modern Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/976ad2db04494840baf2f128945421dd.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/390291d43ba543ea82ab02b8b13446d7.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/9dd8824658034ea8af73da20073aaf3a.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/28b2179c0db642609cc413f4edf565e1.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/b1ef5685e23144eaae6c38669c3db0d6.jpeg"
+    ]
+  },
+  {
+    "id": "1213077",
+    "lat": "40.9788119",
+    "lng": "29.0932956",
+    "name": "Araf İstanbul",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/araf-istanbul",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺ · Modern"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/1593eef2ee1d4fa1a5d3dcc136d24126.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ebcff975d74b4b7ab673cf2dfbddedb3.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/bc42588beeec40b68ab21c37a2f91421.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/375091a0b54a4e598881826b43ed0dc3.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/bdcf983baaa444bc82d1054cfeb07207.jpg"
+    ]
+  },
+  {
+    "id": "1195474",
+    "lat": "40.9845512",
+    "lng": "29.1099085",
+    "name": "Fauna",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/fauna",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺ · İtalyan Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/b05c4832379744eabc9417e904e2b997.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/eb2cdd43ecaf46dfb6cd9343312fcecc.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/a365183362174e46bdc883ae0adf54a6.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/52fd7949b4644e4eae8e6a6c93e8a108.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/fd865375112c4f6aa3a5c4e5552f9912.jpg"
+    ]
+  },
+  {
+    "id": "1195530",
+    "lat": "41.0239621",
+    "lng": "28.973378",
+    "name": "Neolokal",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/neolokal",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Türk Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/4e48b22b17e5480f8066d416dc025a2d.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/e7076b050620445390121b85dd0c0ae0.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/e5ac878c238244c0af86f7f703ba8c7f.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/69c1440f8b7b4ff2965182b76427beba.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/c76b49bfdbb44a339eae341d916a0456.jpg"
+    ]
+  },
+  {
+    "id": "1195531",
+    "lat": "41.0302119",
+    "lng": "28.9777509",
+    "name": "Nicole",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/nicole",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Modern Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/63cf1b1bf03b4b14b056231d19b072b5.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/3d5bdcaf42a140eda50a39e1632fcf22.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/95115df5cac346e48c53a31e132535fb.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/a4cd9062170b4212aa03800e71c9f156.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/d8ab0a7a05664643bad0cdc90d3a4130.jpeg"
+    ]
+  },
+  {
+    "id": "1249678",
+    "lat": "41.0316217",
+    "lng": "28.9750959",
+    "name": "Kontuar Pera",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/kontuar-pera",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Izgaralar"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/9f789b7ad48d496c8d3289494fd1b40c.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/2a33cf290c0a4698a52e42e7664749dd.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/0c8238f97d4f4744b33b5251285b2362.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/653f55ade82e4b118a7453fe88a543a8.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/7b2d8aafc8a44f549e2af420475ff054.jpg"
+    ]
+  },
+  {
+    "id": "1195528",
+    "lat": "41.0311672",
+    "lng": "28.9741604",
+    "name": "Mikla",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/mikla",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Akdeniz Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/25b0af60e5304756843b2d12af442491.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/68339fc85c8f48039d50a6bd5c965606.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/58daf4d0c09a4058b5e5a03dc464be08.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/4d44f886fab64ec8836e516dac8d4dc9.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/96b4dea07c0a4e138f1931bb01c89cfe.jpeg"
+    ]
+  },
+  {
+    "id": "1209180",
+    "lat": "41.0782231",
+    "lng": "29.0313777",
+    "name": "Arkestra",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/arkestra",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Füzyon"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/58766fbb36ed4406a5344412c3f5121b.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/5026fba8f4b649e8b4140b253663e982.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/0de0cccd1bb54f3e9048655fc611400e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/5f531fcfa2914018a861c323e5f8702c.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/5ff6973c6e6f4272897518a257ee81e0.jpeg"
+    ]
+  },
+  {
+    "id": "1195854",
+    "lat": "41.0871196",
+    "lng": "29.5117319",
+    "name": "Casa Lavanda",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/casa-lavanda",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Geleneksel Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/8c5c0a0ff6084d508e40615f44ddcb48.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ba7c619ec3fe46b4a33cffabe61024f2.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ec78f26fab2849089e105bee1b7a2819.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/81c038092fd84f73a3a46b1c41cad705.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/1c28dbdc4234433e8ea49a3a39146294.jpg"
+    ]
+  },
+  {
+    "id": "1195473",
+    "lat": "41.1171693",
+    "lng": "29.0630471",
+    "name": "Araka",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/araka",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺ · Yaratıcı Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/dd89f531f7cf4d73a65d387c6f254f56.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/60d1819b143a4b92b1f0239b33d16837.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/03efb467d1db4f6193939e9767dd6ffc.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/1e76fd6157e14577a2d725a2bd1482ca.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/8b8cfdaa451743d6a791b6c0b5e03d69.jpg"
+    ]
+  },
+  {
+    "id": "1213363",
+    "lat": "38.6361046",
+    "lng": "34.9066582",
+    "name": "Revithia",
+    "href": "/tr/tr/nevsehir/urgup_2827493/restaurant/revithia",
+    "footer": [
+      "Ürgüp, Turkey",
+      "₺₺₺₺ · Yöresel yemek"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/92b813135f8c45e8a50a5944f52603aa.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/f4bcf8d42fee442394e713008c01c03e.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ce44421d3611420ebf0f168e6a0cf513.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/3c1164ce13fa431d81921088eb53e7be.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/4320dccbe17147249abf00a687637268.jpg"
+    ]
+  },
+  {
+    "id": "1253525",
+    "lat": "37.0600779",
+    "lng": "37.3762839",
+    "name": "Firik by Acıoğlu",
+    "href": "/tr/tr/gaziantep-province/gaziantep_2842003/restaurant/firik-by-acıoglu",
+    "footer": [
+      "Gaziantep, Turkey",
+      "₺₺₺ · Geleneksel Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/ed48e50423c74202ab5b6e1b26a614aa.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/da92b27f354d48499591cbaa73f8f5bd.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/be1fb95649bc460bbebd9f6e13bae576.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/ecb55b7b1e884f18a835b96690936a04.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/9f3fbe465f2c47a3ab7c582590e42886.jpeg"
+    ]
+  },
+  {
+    "id": "1251281",
+    "lat": "37.8771346",
+    "lng": "27.3816614",
+    "name": "Mayadan",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/mayadan",
+    "footer": [
+      "Izmir, Türkiye",
+      "₺₺₺ · Modern"
+    ],
+    "awardIcons": [],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/e016e970e5764eefb05c30c938bf199d.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/90700c9c47d04645a10d547aacdf223e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/84846a1688a44c02928b86dac82ca3f0.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/9a545f0d3dbd47b798e257d2d3dfe808.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/fe3c75b76e7449b8b117dc555a197a98.jpeg"
+    ]
+  },
+  {
+    "id": "1251279",
+    "lat": "38.6433927",
+    "lng": "34.8268195",
+    "name": "MoMo",
+    "href": "/tr/tr/nevsehir/nevsehir-merkez_2821449/restaurant/momo-1251279",
+    "footer": [
+      "Nevşehir, Türkiye",
+      "₺₺ · Çin"
+    ],
+    "awardIcons": [],
+    "images": []
+  },
+  {
+    "id": "1251296",
+    "lat": "38.3657637",
+    "lng": "34.0240997",
+    "name": "Mustafa Chef Restaurant",
+    "href": "/tr/tr/aksaray/aksaray-merkez_2810363/restaurant/mustafa-chef-restaurant",
+    "footer": [
+      "Aksaray, Türkiye",
+      "₺₺ · Türk Mutfağı"
+    ],
+    "awardIcons": [],
+    "images": []
+  },
+  {
+    "id": "1251657",
+    "lat": "36.8580088",
+    "lng": "30.7348871",
+    "name": "Göz Balık",
+    "href": "/tr/tr/antalya/antalya_2797999/restaurant/goz-bal%C4%B1k",
+    "footer": [
+      "Antalya, Türkiye",
+      "₺₺₺ · Deniz Ürünleri"
+    ],
+    "awardIcons": [],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/ddd5d94f44c44c488f1987c89000d992.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/534ad9918a394feeb082f932432bacae.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/13d7b6cd23d64314a59ddcfdd775d0b2.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/dac45654a5f34c10bfae08e652651eb6.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/a881c54a55d34d9686213f9c773d9760.jpg"
+    ]
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "1208172",
+    "lat": "38.2524197",
+    "lng": "26.739059",
+    "name": "Teruar Urla",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/teruar-urla",
+    "footer": [
+      "Izmir, Turkey",
+      "₺₺₺₺ · Akdeniz Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg",
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/793de1daf1224fe8a40619c461368173.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/d30cffa95c164763b361f20091d0005b.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/bf80ae06d7f54aac8c7a29df4ebf8431.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/c53a96d2b45d4eebb44e00847fa5836e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/c555283aa3094aea967dafa8686a2026.jpeg"
+    ]
+  },
+  {
+    "id": "1208257",
+    "lat": "38.2808906",
+    "lng": "26.7467029",
+    "name": "Vino Locale",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/vino-locale",
+    "footer": [
+      "Izmir, Turkey",
+      "₺₺₺₺ · Türk Mutfağı"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg",
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/12e02543d95c41f986d97ccc8c397a0e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/b027777dc4424673a4958bd8b3dd9dab.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/3286f8dbda304512a53b831e98edfe77.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/665937cb4a84458ca36ba24bac4fc350.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/c1163b877491467280f595bc14f41041.jpeg"
+    ]
+  },
+  {
+    "id": "1195553",
+    "lat": "41.0584197",
+    "lng": "28.9775024",
+    "name": "TURK FATİH TUTAK",
+    "href": "/tr/tr/istanbul-province/istanbul/restaurant/turk-fatih-tutak",
+    "footer": [
+      "Istanbul, Turkey",
+      "₺₺₺₺ · Modern Mutfak"
+    ],
+    "awardIcons": [
+      "michelin-star_8519.svg",
+      "michelin-star_8519.svg"
+    ],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/33e52e89bd6e4cd7a858688a075e2109.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/b2446bfb475f4f4fa534de02be19f8f9.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/7e63506f0c7e4a47b0dcdf7f8dfee5fe.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/c42f8ecd39fe415aa9fed37b5dc04f3a.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/04044e8230644f828e9f0437be11195f.jpg"
+    ]
+  },
+  {
+    "id": "1251281",
+    "lat": "37.8771346",
+    "lng": "27.3816614",
+    "name": "Mayadan",
+    "href": "/tr/tr/izmir/izmir_2809416/restaurant/mayadan",
+    "footer": [
+      "Izmir, Türkiye",
+      "₺₺₺ · Modern"
+    ],
+    "awardIcons": [],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/e016e970e5764eefb05c30c938bf199d.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/90700c9c47d04645a10d547aacdf223e.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/84846a1688a44c02928b86dac82ca3f0.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/9a545f0d3dbd47b798e257d2d3dfe808.jpeg",
+      "https://prod-pics.guide.michelin.com/api/public/content/fe3c75b76e7449b8b117dc555a197a98.jpeg"
+    ]
+  },
+  {
+    "id": "1251279",
+    "lat": "38.6433927",
+    "lng": "34.8268195",
+    "name": "MoMo",
+    "href": "/tr/tr/nevsehir/nevsehir-merkez_2821449/restaurant/momo-1251279",
+    "footer": [
+      "Nevşehir, Türkiye",
+      "₺₺ · Çin"
+    ],
+    "awardIcons": [],
+    "images": []
+  },
+  {
+    "id": "1251296",
+    "lat": "38.3657637",
+    "lng": "34.0240997",
+    "name": "Mustafa Chef Restaurant",
+    "href": "/tr/tr/aksaray/aksaray-merkez_2810363/restaurant/mustafa-chef-restaurant",
+    "footer": [
+      "Aksaray, Türkiye",
+      "₺₺ · Türk Mutfağı"
+    ],
+    "awardIcons": [],
+    "images": []
+  },
+  {
+    "id": "1251657",
+    "lat": "36.8580088",
+    "lng": "30.7348871",
+    "name": "Göz Balık",
+    "href": "/tr/tr/antalya/antalya_2797999/restaurant/goz-bal%C4%B1k",
+    "footer": [
+      "Antalya, Türkiye",
+      "₺₺₺ · Deniz Ürünleri"
+    ],
+    "awardIcons": [],
+    "images": [
+      "https://prod-pics.guide.michelin.com/api/public/content/ddd5d94f44c44c488f1987c89000d992.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/534ad9918a394feeb082f932432bacae.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/13d7b6cd23d64314a59ddcfdd775d0b2.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/dac45654a5f34c10bfae08e652651eb6.jpg",
+      "https://prod-pics.guide.michelin.com/api/public/content/a881c54a55d34d9686213f9c773d9760.jpg"
+    ]
+  }
+]
