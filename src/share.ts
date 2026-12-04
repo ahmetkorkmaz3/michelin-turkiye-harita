@@ -86,11 +86,11 @@ export function project(lng: number, lat: number, x: number, y: number, width: n
 }
 
 const RED = '#b3102b';
-const SERIF = "'Fraunces', Georgia, serif";
-const SANS = "'DM Sans', -apple-system, 'Segoe UI', sans-serif";
+export const SERIF = "'Fraunces', Georgia, serif";
+export const SANS = "'DM Sans', -apple-system, 'Segoe UI', sans-serif";
 const CAT_COLOR: Record<Category, string> = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.color])) as Record<Category, string>;
 
-interface DrawInput {
+export interface DrawInput {
   data: Restaurant[];
   visited: Set<string>;
   rings: [number, number][][];
@@ -98,7 +98,7 @@ interface DrawInput {
   url: string;
 }
 
-function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
+export function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
   const height = width / MAP_RATIO;
   // The country: a white card shape with a soft shadow.
   ctx.save();
@@ -164,7 +164,7 @@ function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: num
   ctx.shadowOffsetY = 0;
 }
 
-function background(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+export function background(ctx: CanvasRenderingContext2D, w: number, h: number): void {
   const g = ctx.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, '#c2132f');
   g.addColorStop(1, '#8f0c22');
@@ -188,7 +188,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', spacing = 0): void {
+export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, font: string, color: string, align: CanvasTextAlign = 'left', spacing = 0): void {
   ctx.font = font;
   ctx.fillStyle = color;
   ctx.textAlign = align;

@@ -76,6 +76,16 @@ Yeni bir rehber yılında şu iki dosyayı da güncelleyin:
 | `src/search.ts` | Arama ve Türkçe harf eşleştirme. |
 | `src/visited.ts` | "Gittim" işaretlerini saklar. |
 | `src/share.ts` | Paylaşım görseli ve paylaşım penceresi. |
+| `scripts/og/` | Bağlantı önizleme görseli (`public/og-image.png`). |
+
+## Bağlantı önizleme görseli
+
+Site bağlantısı X, WhatsApp veya LinkedIn'de paylaşılınca `public/og-image.png` görünür. Restoran verisi değişince görseli yeniden çizin:
+
+1. Geliştirme sunucusunu başlatın: `npm run dev`
+2. Başka bir terminalde görseli çizin: `npm run og`
+
+Komut, macOS'taki Google Chrome'u başsız modda açar ve görseli kaydeder.
 
 ## Türkiye haritası
 
