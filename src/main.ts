@@ -5,7 +5,7 @@ import { createMap } from './map';
 import { countByCategory, renderFilters } from './filters';
 import { openModal } from './modal';
 import { mountLegendButton } from './legend';
-import { renderList, sortForView, visitButton, CHECK } from './list';
+import { renderList, sortForView, visitButton } from './list';
 import type { Box } from './list';
 import { matches } from './search';
 import { loadVisited, saveVisited, toggleVisited } from './visited';
@@ -54,10 +54,10 @@ async function start(): Promise<void> {
 
   const emptyText = () => {
     if (onlyVisited && visited.size === 0)
-      return 'Henüz işaretli restoran yok. Gittiğin restoranın kartında “Gittim mi?” düğmesine bas.';
+      return 'Henüz işaretli restoran yok. Gittiğin restoranın kartındaki ✓ düğmesine bas.';
     if (query) return `“${query}” için sonuç yok. Başka bir ad, şehir ya da mutfak deneyin.`;
     if (onlyVisited) return 'Seçili kategorilerde gittiğin restoran yok.';
-    return 'Restoran yok. Aşağıdan bir kategori seçin.';
+    return 'Bu kategoride restoran yok. Aşağıdan Tümü düğmesine basın.';
   };
 
   const drawList = () =>
@@ -119,15 +119,16 @@ async function start(): Promise<void> {
     drawShareBar(on);
   }
 
-  /** The bar under the list: how many restaurants the user went to, and the share button. */
+  /** The bar under the list: how many restaurants the user went to, and the share button.
+      It stays away until the user marks the first restaurant. */
   function drawShareBar(grew = false): void {
     const n = visited.size;
     visitedCountEl.textContent = String(n);
     const pct = Math.round((n / data.length) * 100);
-    shareBar.classList.toggle('is-empty', n === 0);
+    shareBar.hidden = n === 0;
     shareBar.innerHTML =
       n === 0
-        ? `<p class="share-bar__text"><span class="share-bar__icon">${CHECK}</span>Gittiğin restoranları işaretle, kendi Michelin haritanı paylaş.</p>`
+        ? ''
         : `<div class="share-bar__info">
              <p class="share-bar__text"><strong>${n}</strong> / ${data.length} restorana gittin</p>
              <span class="share-bar__track" aria-hidden="true"><span style="width:${Math.max(2, pct)}%"></span></span>

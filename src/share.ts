@@ -301,6 +301,10 @@ function download(blob: Blob, name: string): void {
   window.setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
+/** True when the browser can put a PNG image on the clipboard. */
+const canCopyImage = (): boolean =>
+  typeof ClipboardItem !== 'undefined' && typeof navigator.clipboard?.write === 'function' && window.isSecureContext;
+
 export interface ShareInput {
   data: Restaurant[];
   visited: Set<string>;
@@ -359,21 +363,49 @@ export function openShareDialog(input: ShareInput): void {
     }
   };
   const save = () => blob && download(blob, FORMATS[format].file);
+  const xIntent = () => `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+
+  /** X cannot take an image from a link. On a phone the share sheet sends the image and the text to the X app.
+      On a computer the image goes to the clipboard and X opens with the text: the user pastes the image. */
+  const shareOnX = async () => {
+    if (!blob) return;
+    if (useSheetForX()) {
+      nativeShare();
+      return;
+    }
+    let copied = false;
+    if (canCopyImage()) {
+      copied = await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(
+        () => true,
+        () => false,
+      );
+    }
+    if (!copied) save();
+    const win = window.open(xIntent(), '_blank', 'noopener');
+    const paste = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘V' : 'Ctrl+V';
+    const how = copied
+      ? `<strong>Görsel kopyalandı.</strong> X'te gönderinin içine tıklayın ve <kbd>${paste}</kbd> ile görseli yapıştırın.`
+      : "<strong>Görsel indirildi.</strong> X'te gönderideki görsel simgesine basın ve indirilen görseli seçin.";
+    // The browser can stop the new tab. Then the user opens X from a link.
+    const link = win ? '' : ` <a href="${xIntent()}" target="_blank" rel="noopener">X'i aç</a>`;
+    hint.innerHTML = how + link;
+    hint.classList.add('is-done');
+  };
+
+  /** On a phone the share sheet holds the X app. On a computer it usually does not. */
+  const useSheetForX = () => canShareFile() && matchMedia('(pointer: coarse)').matches;
 
   const drawActions = () => {
     const list: HTMLElement[] = [];
+    hint.classList.remove('is-done');
     if (format === 'x') {
-      if (canShareFile()) list.push(button('Görselle paylaş', 'is-primary', nativeShare));
-      list.push(
-        button("X'te gönderi yaz", canShareFile() ? '' : 'is-primary', () => {
-          save();
-          window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-        }),
-      );
+      list.push(button("X'te paylaş", 'is-primary', shareOnX));
       list.push(button('Görseli indir', '', save));
-      hint.textContent = canShareFile()
-        ? 'Görselle paylaş düğmesi görseli ve metni birlikte gönderir.'
-        : "X'te gönderi yaz düğmesi görseli indirir ve metni hazırlar. Görseli gönderiye ekleyin.";
+      hint.textContent = useSheetForX()
+        ? 'Paylaşım menüsünden X uygulamasını seçin. Görsel ve metin gönderiye birlikte gelir.'
+        : canCopyImage()
+          ? "X'te paylaş düğmesi görseli kopyalar ve X'i açar. Görseli gönderiye yapıştırın."
+          : "X'te paylaş düğmesi görseli indirir ve X'i açar. Görseli gönderiye ekleyin.";
     } else {
       if (canShareFile()) list.push(button("Instagram'da paylaş", 'is-primary', nativeShare));
       list.push(button('Görseli indir', canShareFile() ? '' : 'is-primary', save));

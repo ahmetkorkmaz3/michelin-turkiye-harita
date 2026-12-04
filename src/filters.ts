@@ -23,22 +23,50 @@ export const ICONS: Record<Category, string> = {
   recommended: '●',
 };
 
-/** Draws one chip for each category. Every chip starts on. */
+/** All the categories. The map and the list show these when the user picks none. */
+export const ALL = (): Set<Category> => new Set(CATEGORIES.map((c) => c.key));
+
+/** The user taps a category. An empty selection means "all".
+    From "all", a tap shows only that category. More taps add or take away categories.
+    When the selection becomes empty or holds every category, it goes back to "all". */
+export function pick(selected: Set<Category>, c: Category): Set<Category> {
+  const next = toggle(selected, c);
+  return next.size === CATEGORIES.length ? new Set() : next;
+}
+
+/** Draws the "Tümü" chip and one chip for each category. At the start "Tümü" is on.
+    onChange gets the categories to show: never an empty set. */
 export function renderFilters(el: HTMLElement, counts: Counts, onChange: (active: Set<Category>) => void): void {
-  let active = new Set<Category>(CATEGORIES.map((c) => c.key));
-  el.replaceChildren(
-    ...CATEGORIES.map((c) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = `chip chip--${c.key}`;
-      b.setAttribute('aria-pressed', 'true');
-      b.innerHTML = `<span class="chip__icon" aria-hidden="true">${ICONS[c.key]}</span><span class="chip__text"><span class="chip__label">${c.label}</span><span class="chip__short" aria-hidden="true">${c.short}</span></span><span class="chip__count">${counts[c.key]}</span>`;
-      b.addEventListener('click', () => {
-        active = toggle(active, c.key);
-        b.setAttribute('aria-pressed', String(active.has(c.key)));
-        onChange(active);
-      });
-      return b;
-    }),
-  );
+  let selected = new Set<Category>();
+  const total = CATEGORIES.reduce((n, c) => n + counts[c.key], 0);
+
+  const all = document.createElement('button');
+  all.type = 'button';
+  all.className = 'chip chip--all';
+  all.innerHTML = `<span class="chip__text"><span class="chip__label">Tümü</span><span class="chip__short" aria-hidden="true">Tümü</span></span><span class="chip__count">${total}</span>`;
+
+  const chips = CATEGORIES.map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `chip chip--${c.key}`;
+    b.dataset.key = c.key;
+    b.innerHTML = `<span class="chip__icon" aria-hidden="true">${ICONS[c.key]}</span><span class="chip__text"><span class="chip__label">${c.label}</span><span class="chip__short" aria-hidden="true">${c.short}</span></span><span class="chip__count">${counts[c.key]}</span>`;
+    return b;
+  });
+
+  const draw = () => {
+    all.setAttribute('aria-pressed', String(selected.size === 0));
+    chips.forEach((b) => b.setAttribute('aria-pressed', String(selected.has(b.dataset.key as Category))));
+    el.classList.toggle('is-filtered', selected.size > 0);
+  };
+  const change = (next: Set<Category>) => {
+    selected = next;
+    draw();
+    onChange(selected.size ? new Set(selected) : ALL());
+  };
+
+  all.addEventListener('click', () => change(new Set()));
+  chips.forEach((b) => b.addEventListener('click', () => change(pick(selected, b.dataset.key as Category))));
+  el.replaceChildren(all, ...chips);
+  draw();
 }
