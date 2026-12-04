@@ -1202,7 +1202,8 @@ body.modal-open { overflow: hidden; }
   .view-toggle {
     position: fixed;
     z-index: 1001;
-    top: calc(env(safe-area-inset-top) + 24px);
+    /* Bottom-aligned with the "i" button, below the brand line, so the "Resmî site değildir" label stays clear. */
+    top: calc(var(--frame-top) - 45px);
     right: calc(var(--frame-side) + 52px);
     display: inline-flex;
     align-items: center;
@@ -1226,6 +1227,9 @@ body.modal-open { overflow: hidden; }
     text-align: center;
   }
   .view-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  /* The brand line does not wrap. minmax(0, …) stops it from pushing the "i" button off the screen. */
+  .hero { grid-template-columns: minmax(0, 1fr) auto; align-content: stretch; padding: 8px 0 10px; }
+  .legend-button { align-self: end; }
   .hero__place { font-size: 24px; }
   .hero__brand { white-space: nowrap; }
   .hero__unofficial-long { display: none; }
@@ -1297,6 +1301,10 @@ body.modal-open { overflow: hidden; }
 
 /* A wide screen (1180 px and up): the filters move to the top, left of the legend button.
    The red space at the bottom is then only a thin frame. */
+@media (max-width: 360px) {
+  .view-toggle { padding: 9px 10px; gap: 5px; }
+}
+
 @media (min-width: 1180px) {
   :root { --frame-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .hero {
