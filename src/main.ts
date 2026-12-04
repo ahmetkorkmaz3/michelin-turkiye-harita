@@ -2,6 +2,7 @@ import './styles.css';
 import type { Category, Restaurant } from './types';
 import { CATEGORIES } from './categories';
 import { createMap } from './map';
+import { countByCategory, renderFilters } from './filters';
 
 async function start(): Promise<void> {
   const mapEl = document.getElementById('map')!;
@@ -15,8 +16,10 @@ async function start(): Promise<void> {
     return;
   }
 
+  document.getElementById('count')!.textContent = `${data.length} restoran`;
   const map = createMap(mapEl, data, () => {});
   map.setVisible(new Set<Category>(CATEGORIES.map((c) => c.key)));
+  renderFilters(document.getElementById('filters')!, countByCategory(data), (active) => map.setVisible(active));
 }
 
 start();
