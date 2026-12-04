@@ -34,10 +34,15 @@ export function pick(selected: Set<Category>, c: Category): Set<Category> {
   return next.size === CATEGORIES.length ? new Set() : next;
 }
 
-/** Draws the "Tümü" chip and one chip for each category. At the start "Tümü" is on.
-    onChange gets the categories to show: never an empty set. */
-export function renderFilters(el: HTMLElement, counts: Counts, onChange: (active: Set<Category>) => void): void {
-  let selected = new Set<Category>();
+/** Draws the "Tümü" chip and one chip for each category. At the start "Tümü" is on, or the initial categories.
+    onChange gets the categories to show (never an empty set) and the chosen categories (empty for "all"). */
+export function renderFilters(
+  el: HTMLElement,
+  counts: Counts,
+  onChange: (active: Set<Category>, selected: Set<Category>) => void,
+  initial: Set<Category> = new Set(),
+): void {
+  let selected = new Set(initial);
   const total = CATEGORIES.reduce((n, c) => n + counts[c.key], 0);
 
   const all = document.createElement('button');
@@ -62,7 +67,7 @@ export function renderFilters(el: HTMLElement, counts: Counts, onChange: (active
   const change = (next: Set<Category>) => {
     selected = next;
     draw();
-    onChange(selected.size ? new Set(selected) : ALL());
+    onChange(selected.size ? new Set(selected) : ALL(), new Set(selected));
   };
 
   all.addEventListener('click', () => change(new Set()));

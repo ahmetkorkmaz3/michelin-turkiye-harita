@@ -65,11 +65,19 @@ describe('renderFilters', () => {
   it('shows only the tapped category, then all again from the "all" button', () => {
     const { buttons, onChange } = setup();
     buttons[3].click();
-    expect(onChange).toHaveBeenLastCalledWith(new Set(['bib']));
+    expect(onChange).toHaveBeenLastCalledWith(new Set(['bib']), new Set(['bib']));
     expect(buttons[3].getAttribute('aria-pressed')).toBe('true');
     expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
     buttons[0].click();
-    expect(onChange).toHaveBeenLastCalledWith(new Set(['two-stars', 'one-star', 'bib', 'recommended']));
+    expect(onChange).toHaveBeenLastCalledWith(new Set(['two-stars', 'one-star', 'bib', 'recommended']), new Set());
     expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('starts with the initial categories on', () => {
+    const el = document.createElement('nav');
+    renderFilters(el, counts, () => {}, new Set(['bib']));
+    const b = el.querySelectorAll('button');
+    expect(b[0].getAttribute('aria-pressed')).toBe('false');
+    expect(b[3].getAttribute('aria-pressed')).toBe('true');
   });
 });

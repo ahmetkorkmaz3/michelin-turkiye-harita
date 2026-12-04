@@ -48,7 +48,7 @@
         </label>
         <div class="list__tabs" role="group" aria-label="Liste">
           <button type="button" class="list__tab" data-tab="all" aria-pressed="true">Tümü</button>
-          <button type="button" class="list__tab" data-tab="visited" aria-pressed="false">Gittiklerim <span class="list__tab-count" id="visited-count">0</span></button>
+          <button type="button" class="list__tab" data-tab="visited" aria-pressed="false"><span class="list__tab-label">Gittiklerim</span> <span class="list__tab-count" id="visited-count">0</span></button>
         </div>
       </div>
       <div class="list__items" id="list-items"></div>
@@ -59,6 +59,8 @@
       <span class="view-toggle__label">Liste</span>
       <span class="view-toggle__count"></span>
     </button>
+
+    <div class="shared-banner" id="shared-banner" role="region" aria-label="Paylaşılan harita" hidden></div>
 
     <nav class="dock" id="filters" aria-label="Kategori filtresi"></nav>
 

@@ -1,6 +1,7 @@
 import type { Category, Restaurant } from './types';
 import { CATEGORIES, isStarred } from './categories';
 import { dialogShell, openDialog } from './modal';
+import { track } from './analytics';
 
 export type ShareFormat = 'x' | 'instagram';
 
@@ -309,6 +310,8 @@ export interface ShareInput {
   data: Restaurant[];
   visited: Set<string>;
   geo: GeoJSON.FeatureCollection | null;
+  /** The link to the user's own map: it opens the site with these restaurants marked. */
+  link: string;
 }
 
 /** The share window: a preview of the image for X or Instagram, and the buttons to share or save it. */
@@ -330,12 +333,21 @@ export function openShareDialog(input: ShareInput): void {
         <div class="share__preview" data-format="x"><p class="share__loading">Görsel hazırlanıyor…</p></div>
         <div class="share__actions"></div>
         <p class="share__hint"></p>
+        <div class="share__link">
+          <p class="share__link-title">Haritanın bağlantısı</p>
+          <div class="share__link-row">
+            <input class="share__link-input" type="text" readonly aria-label="Haritanın bağlantısı" />
+            <button type="button" class="share__link-copy">Kopyala</button>
+          </div>
+          <p class="share__link-note">Bu bağlantı senin işaretlerini gösterir. Yedek olarak da sakla: başka bir cihazda aç ve “Haritama ekle” düğmesine bas.</p>
+        </div>
       </div>`,
   );
   const preview = el.querySelector('.share__preview') as HTMLElement;
   const actions = el.querySelector('.share__actions') as HTMLElement;
   const hint = el.querySelector('.share__hint') as HTMLElement;
-  const text = shareText(stats, url);
+  // The post links to the user's own map. The image shows only the short site address.
+  const text = shareText(stats, input.link);
   let format: ShareFormat = 'x';
   let blob: Blob | null = null;
 
@@ -362,13 +374,18 @@ export function openShareDialog(input: ShareInput): void {
       // The user closed the share sheet. Nothing to do.
     }
   };
-  const save = () => blob && download(blob, FORMATS[format].file);
+  const save = () => {
+    if (!blob) return;
+    track('gorsel_indir', { bicim: format });
+    download(blob, FORMATS[format].file);
+  };
   const xIntent = () => `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
 
   /** X cannot take an image from a link. On a phone the share sheet sends the image and the text to the X app.
       On a computer the image goes to the clipboard and X opens with the text: the user pastes the image. */
   const shareOnX = async () => {
     if (!blob) return;
+    track('x_paylas', { gittigi: stats.visited });
     if (useSheetForX()) {
       nativeShare();
       return;
@@ -407,7 +424,13 @@ export function openShareDialog(input: ShareInput): void {
           ? "X'te paylaş düğmesi görseli kopyalar ve X'i açar. Görseli gönderiye yapıştırın."
           : "X'te paylaş düğmesi görseli indirir ve X'i açar. Görseli gönderiye ekleyin.";
     } else {
-      if (canShareFile()) list.push(button("Instagram'da paylaş", 'is-primary', nativeShare));
+      if (canShareFile())
+        list.push(
+          button("Instagram'da paylaş", 'is-primary', () => {
+            track('instagram_paylas', { gittigi: stats.visited });
+            nativeShare();
+          }),
+        );
       list.push(button('Görseli indir', canShareFile() ? '' : 'is-primary', save));
       list.push(
         button('Metni kopyala', '', async () => {
@@ -440,6 +463,26 @@ export function openShareDialog(input: ShareInput): void {
     preview.replaceChildren(img);
     drawActions();
   };
+
+  const linkInput = el.querySelector('.share__link-input') as HTMLInputElement;
+  const linkCopy = el.querySelector('.share__link-copy') as HTMLButtonElement;
+  linkInput.value = input.link;
+  linkInput.addEventListener('focus', () => linkInput.select());
+  linkCopy.addEventListener('click', async () => {
+    const ok = await navigator.clipboard?.writeText(input.link).then(
+      () => true,
+      () => false,
+    );
+    if (!ok) {
+      // No clipboard: select the text, so the user can copy it.
+      linkInput.focus();
+      linkInput.select();
+      return;
+    }
+    track('baglanti_kopyala', { gittigi: stats.visited });
+    linkCopy.textContent = 'Kopyalandı';
+    window.setTimeout(() => (linkCopy.textContent = 'Kopyala'), 2000);
+  });
 
   el.querySelectorAll<HTMLButtonElement>('.share__tab').forEach((tab) =>
     tab.addEventListener('click', () => {

@@ -11,9 +11,11 @@
 - **Fotoğraflı pinler.** Her restoran yumuşak köşeli, kare bir fotoğrafla görünür. Yıldız ve Bib Gourmand pinlerinde bir rozet vardır.
 - **Liste.** Haritanın yanındaki liste tüm restoranları gösterir: önce haritada görünenler, sonra diğerleri en yakından uzağa. Bir karta tıklayınca harita o restorana gider. İkinci tıklama detayları açar.
 - **Arama.** Arama kutusu ad, şehir, mutfak ve kategori içinde arar. Türkçe harfler olmadan da bulur: "sisci" yazınca "Şişçi" çıkar.
-- **Gittim işareti.** Gittiğiniz restoranları işaretleyebilirsiniz. İşaretler haritada yeşil bir tik olarak görünür. "Gittiklerim" sekmesi yalnızca işaretli restoranları gösterir. İşaretler yalnızca tarayıcınızda (`localStorage`) kalır.
+- **Gittim işareti.** Gittiğiniz restoranları işaretleyebilirsiniz. İşaretler haritada yeşil bir tik olarak görünür. "Gittiklerim" sekmesi yalnızca işaretli restoranları gösterir. İşaretler tarayıcınızda (`localStorage`) saklanır. Sunucuya liste olarak gitmez. Bir işaret konunca Google Tag Manager'a yalnızca bir olay gider (aşağıya bakın).
 - **Paylaşım görseli.** "Haritanı paylaş" düğmesi X (1200×675) ve Instagram hikâyesi (1080×1920) için bir görsel çizer. Görselde gittiğiniz restoranların haritası ve sayıları vardır. Düğme, ilk restoranı işaretleyince listenin altında çıkar. "X'te paylaş" düğmesi telefonda paylaşım menüsünü açar: görsel ve metin X uygulamasına birlikte gider. Bilgisayarda görseli panoya kopyalar ve X'i metinle açar. Kullanıcı görseli gönderiye yapıştırır.
 - **Kategori filtresi.** Başta "Tümü" seçilidir. Bir kategoriye basınca harita ve liste yalnızca o kategoriyi gösterir. Başka bir kategoriye basınca o kategori de eklenir. "Tümü" düğmesi bütün restoranları yeniden gösterir.
+- **Haritanın bağlantısı.** Paylaşım penceresinde kişisel bir bağlantı var: `?harita=…`. Bağlantı işaretli restoranları taşır. X gönderisi de bu bağlantıyı kullanır. Bağlantıyı açan kişi o haritayı görür. Üstteki şeritte iki düğme vardır: "Haritama ekle" işaretleri kendi haritasına ekler, "Kendi haritam" kendi haritasına döner. Bağlantı aynı zamanda bir yedektir: başka bir cihazda açıp işaretleri geri alabilirsiniz. Bağlantıda restoranların Michelin numaraları vardır: sıralanır, ilki tam, diğerleri yalnızca farkla, 36 tabanında yazılır.
+- **Adres çubuğu.** Seçili kategoriler (`?kategori=bib,one-star`) ve açık restoran (`?restoran=1195451`) adreste görünür. Bir restoranın bağlantısı doğrudan o restoranı açar. Geri tuşu açık restoranı kapatır.
 
 Bu site ticari değildir ve resmî bir MICHELIN sitesi değildir. Veri ve görseller MICHELIN Rehberi'ne aittir.
 
@@ -76,6 +78,7 @@ Yeni bir rehber yılında şu iki dosyayı da güncelleyin:
 | `src/search.ts` | Arama ve Türkçe harf eşleştirme. |
 | `src/visited.ts` | "Gittim" işaretlerini saklar. |
 | `src/share.ts` | Paylaşım görseli ve paylaşım penceresi. |
+| `src/url.ts` | Adresteki durum: paylaşılan harita, kategoriler, açık restoran. |
 | `scripts/og/` | Bağlantı önizleme görseli (`public/og-image.png`). |
 
 ## Bağlantı önizleme görseli
@@ -86,6 +89,26 @@ Site bağlantısı X, WhatsApp veya LinkedIn'de paylaşılınca `public/og-image
 2. Başka bir terminalde görseli çizin: `npm run og`
 
 Komut, macOS'taki Google Chrome'u başsız modda açar ve görseli kaydeder.
+
+## Ölçüm (Google Tag Manager)
+
+Yayındaki site Google Tag Manager'ı (`GTM-P8FN4QVN`) yükler. Yerel geliştirmede (`npm run dev`) GTM yüklenmez. Kod `src/analytics.ts` dosyasındadır.
+
+Site, `dataLayer` içine şu olayları gönderir. GTM'de her biri için "Custom Event" türünde bir tetikleyici kurun.
+
+| Olay | Ne zaman | Değerler |
+|---|---|---|
+| `restoran_ac` | Restoran detayı açılır | `restoran_id`, `restoran_adi`, `kategori` |
+| `gittim_isaretle`, `gittim_kaldir` | Gittim işareti konur veya kalkar | `restoran_id`, `kategori`, `toplam` |
+| `kategori_sec` | Kategori filtresi değişir | `kategori` (`tumu` ya da `bib,one-star` gibi) |
+| `paylasim_ac` | "Haritanı paylaş" penceresi açılır | `toplam` |
+| `x_paylas`, `instagram_paylas` | Paylaşım düğmesine basılır | `gittigi` |
+| `gorsel_indir` | Görsel iner | `bicim` (`x` ya da `instagram`) |
+| `baglanti_kopyala` | Haritanın bağlantısı kopyalanır | `gittigi` |
+| `paylasilan_harita_ac` | Biri paylaşılan bir harita bağlantısını açar | `restoran_sayisi` |
+| `haritama_ekle` | "Haritama ekle" düğmesine basılır | `eklenen` |
+
+Site, adresi sayfayı yeniden yüklemeden değiştirir (`?restoran=…`, `?kategori=…`). Bu değişiklikleri sayfa görüntülemesi olarak saymak için GTM'de "History Change" tetikleyicisi kullanın.
 
 ## Türkiye haritası
 

@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
-import { renderModal, openModal, closeModal } from '../src/modal';
+import { vi, describe, it, expect, afterEach } from 'vitest';
+import { renderModal, openModal, closeModal, isModalOpen } from '../src/modal';
 import { restaurant } from './fixtures';
 
 const imgs = (n: number) => Array.from({ length: n }, (_, i) => `https://prod-pics.guide.michelin.com/api/public/content/${i}.jpeg`);
@@ -101,6 +101,18 @@ describe('openModal and closeModal', () => {
     openModal(restaurant());
     (document.querySelector('[aria-label="Kapat"]') as HTMLElement).click();
     expect(isOpen()).toBe(false);
+  });
+
+  it('runs the close callback once, but not when a new modal takes its place', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    openModal(restaurant(), first);
+    openModal(restaurant({ id: '2', name: 'B' }), second);
+    expect(first).not.toHaveBeenCalled();
+    closeModal();
+    closeModal();
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(isModalOpen()).toBe(false);
   });
 
   it('keeps one modal when opened twice', () => {
