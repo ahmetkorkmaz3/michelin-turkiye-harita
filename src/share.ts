@@ -279,8 +279,9 @@ function drawGreyMap(ctx: CanvasRenderingContext2D, x: number, y: number, width:
   ctx.stroke();
   ctx.restore();
 
-  const small = Math.max(1.5, width / 320);
-  ctx.fillStyle = 'rgba(40, 40, 42, 0.28)';
+  // The restaurants the user did not go to: small dots in MICHELIN red.
+  const small = Math.max(1.5, width / 300);
+  ctx.fillStyle = 'rgba(200, 16, 46, 0.6)';
   for (const r of input.data) {
     if (input.visited.has(r.id)) continue;
     const [px, py] = project(r.lng, r.lat, x, y, width);
@@ -291,7 +292,7 @@ function drawGreyMap(ctx: CanvasRenderingContext2D, x: number, y: number, width:
 
   const went = input.data.filter((r) => input.visited.has(r.id));
   // Fewer pins can be bigger. Many pins stay smaller, so the map does not fill up.
-  const size = (width / 58) * (went.length <= 3 ? 1.5 : went.length <= 12 ? 1.15 : 0.85);
+  const size = (width / 90) * (went.length <= 3 ? 1.4 : went.length <= 12 ? 1.1 : 0.85);
   // The highest distinction goes on top.
   const rankOf = (c: Category) => CATEGORIES.findIndex((k) => k.key === c);
   went.sort((a, b) => rankOf(b.category) - rankOf(a.category));
