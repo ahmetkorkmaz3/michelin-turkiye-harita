@@ -37,6 +37,8 @@
         <span class="hero__place">Türkiye <span class="hero__year">2027</span></span>
       </h1>
       <p class="hero__count" id="count"></p>
+      <!-- On a wide screen the filters sit in the header, left of the legend button. On a smaller screen they sit fixed at the bottom. -->
+      <nav class="dock" id="filters" aria-label="Kategori filtresi"></nav>
     </header>
 
     <aside class="list" aria-label="Restoranlar">
@@ -61,8 +63,6 @@
     </button>
 
     <div class="shared-banner" id="shared-banner" role="region" aria-label="Paylaşılan harita" hidden></div>
-
-    <nav class="dock" id="filters" aria-label="Kategori filtresi"></nav>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
