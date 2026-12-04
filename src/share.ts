@@ -86,10 +86,8 @@ export function project(lng: number, lat: number, x: number, y: number, width: n
   return [x + ((lng - BOX.west) / (BOX.east - BOX.west)) * width, y + ((BOX.north - lat) / (BOX.north - BOX.south)) * height];
 }
 
-const RED = '#b3102b';
 export const SERIF = "'Fraunces', Georgia, serif";
 export const SANS = "'DM Sans', -apple-system, 'Segoe UI', sans-serif";
-const CAT_COLOR: Record<Category, string> = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.color])) as Record<Category, string>;
 
 export interface DrawInput {
   data: Restaurant[];
@@ -99,86 +97,6 @@ export interface DrawInput {
   url: string;
   /** The MICHELIN Guide icon. Without it the image shows a text star. */
   logo?: CanvasImageSource | null;
-}
-
-export function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
-  const height = width / MAP_RATIO;
-  // The country: a white card shape with a soft shadow.
-  ctx.save();
-  ctx.shadowColor = 'rgba(60, 0, 12, 0.35)';
-  ctx.shadowBlur = width / 40;
-  ctx.shadowOffsetY = width / 120;
-  ctx.fillStyle = '#fffaf6';
-  ctx.beginPath();
-  for (const ring of input.rings) {
-    ring.forEach(([lng, lat], i) => {
-      const [px, py] = project(lng, lat, x, y, width);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
-  }
-  ctx.fill();
-  ctx.restore();
-  // Province lines, very light.
-  ctx.strokeStyle = 'rgba(179, 16, 43, 0.12)';
-  ctx.lineWidth = Math.max(1, width / 900);
-  ctx.stroke();
-  if (input.rings.length === 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-    ctx.fillRect(x, y, width, height);
-  }
-
-  // All restaurants as small dots. The visited ones on top: bigger, in the category colour, with a white ring.
-  const small = width / 260;
-  ctx.fillStyle = 'rgba(179, 16, 43, 0.28)';
-  for (const r of input.data) {
-    if (input.visited.has(r.id)) continue;
-    const [px, py] = project(r.lng, r.lat, x, y, width);
-    ctx.beginPath();
-    ctx.arc(px, py, small, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  // A visited restaurant: a disc in the category colour with a white check, like the "Gittim" mark on the site.
-  const big = width / 52;
-  for (const r of input.data) {
-    if (!input.visited.has(r.id)) continue;
-    const [px, py] = project(r.lng, r.lat, x, y, width);
-    ctx.beginPath();
-    ctx.arc(px, py, big, 0, Math.PI * 2);
-    ctx.fillStyle = CAT_COLOR[r.category];
-    ctx.shadowColor = 'rgba(40, 0, 8, 0.5)';
-    ctx.shadowBlur = big * 0.8;
-    ctx.shadowOffsetY = big * 0.15;
-    ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = big * 0.22;
-    ctx.strokeStyle = '#fff';
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(px - big * 0.45, py + big * 0.02);
-    ctx.lineTo(px - big * 0.12, py + big * 0.36);
-    ctx.lineTo(px + big * 0.48, py - big * 0.32);
-    ctx.lineWidth = big * 0.24;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-  }
-  ctx.shadowOffsetY = 0;
-}
-
-export function background(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-  const g = ctx.createLinearGradient(0, 0, w, h);
-  g.addColorStop(0, '#c2132f');
-  g.addColorStop(1, '#8f0c22');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  // A thin inner frame, like the frame around the map on the site.
-  const m = Math.round(Math.min(w, h) * 0.03);
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-  ctx.lineWidth = 2;
-  roundRect(ctx, m, m, w - 2 * m, h - 2 * m, m);
-  ctx.stroke();
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -202,7 +120,7 @@ export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: num
 }
 
 /** Pin colours for the light grey map in the share image. Each one stands out on grey. */
-const PIN: Record<Category, string> = {
+export const PIN: Record<Category, string> = {
   'two-stars': '#7a0f24',
   'one-star': '#e4002b',
   bib: '#e8771e',
@@ -218,7 +136,7 @@ const BAR: Record<Category, string> = {
 const INK = '#14060a';
 
 /** The dark background of the share image: deep wine with a soft glow behind the map. */
-function nightBackground(ctx: CanvasRenderingContext2D, w: number, h: number, glowX: number, glowY: number, glowR: number): void {
+export function nightBackground(ctx: CanvasRenderingContext2D, w: number, h: number, glowX: number, glowY: number, glowR: number): void {
   const g = ctx.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, '#2a0a12');
   g.addColorStop(1, INK);
@@ -256,7 +174,7 @@ function pin(ctx: CanvasRenderingContext2D, px: number, py: number, size: number
 
 /** The map for the share image: a light grey country on the dark background, small dots for all restaurants
     and coloured pins for the visited ones. With a few pins, each pin gets its name. */
-function drawGreyMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
+export function drawGreyMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
   ctx.save();
   ctx.beginPath();
   for (const ring of input.rings) {
@@ -384,7 +302,7 @@ function bigCount(ctx: CanvasRenderingContext2D, s: ShareStats, x: number, y: nu
 const BRAND = 'MICHELIN REHBERİ · TÜRKİYE 2027';
 
 /** The top line: the MICHELIN Guide icon and "MICHELIN REHBERİ · TÜRKİYE 2027". y is the middle of the line. */
-function brandLine(ctx: CanvasRenderingContext2D, logo: CanvasImageSource | null | undefined, x: number, y: number, size: number, align: 'left' | 'center'): void {
+export function brandLine(ctx: CanvasRenderingContext2D, logo: CanvasImageSource | null | undefined, x: number, y: number, size: number, align: 'left' | 'center'): void {
   const font = `700 ${Math.round(size * 0.42)}px ${SANS}`;
   const spacing = size * 0.07;
   ctx.font = font;
@@ -407,7 +325,7 @@ function brandLine(ctx: CanvasRenderingContext2D, logo: CanvasImageSource | null
 
 let logoImage: Promise<HTMLImageElement | null> | null = null;
 /** Loads the MICHELIN Guide icon once. Gives null when it does not load. */
-function loadLogo(): Promise<HTMLImageElement | null> {
+export function loadLogo(): Promise<HTMLImageElement | null> {
   logoImage ??= new Promise((res) => {
     const img = new Image();
     img.onload = () => res(img);

@@ -1,11 +1,12 @@
 /* Draws the link preview image (og:image) for the site: 1200 × 630 px.
+   It uses the same look as the share image: a dark background and a light grey map.
    1. Start the dev server: npm run dev
    2. Run: npm run og
    The command opens this page in headless Chrome and saves public/og-image.png. */
 import type { Restaurant } from '../../src/types';
 import { CATEGORIES } from '../../src/categories';
 import { countByCategory } from '../../src/filters';
-import { MAP_RATIO, SANS, SERIF, background, drawMap, outline, project, shareStats, text } from '../../src/share';
+import { MAP_RATIO, PIN, SANS, SERIF, brandLine, drawGreyMap, loadLogo, nightBackground, outline, project, shareStats, text } from '../../src/share';
 
 const W = 1200;
 const H = 630;
@@ -17,59 +18,60 @@ async function start(): Promise<void> {
     fetch(`${base}data/turkey.json`).then((r) => r.json()),
   ]);
   await Promise.all(
-    [`600 60px ${SERIF}`, `italic 600 30px ${SERIF}`, `500 20px ${SANS}`, `700 20px ${SANS}`].map((f) => document.fonts.load(f)),
+    [`600 58px ${SERIF}`, `500 20px ${SANS}`, `700 20px ${SANS}`].map((f) => document.fonts.load(f)),
   );
+  const logo = await loadLogo();
 
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  background(ctx, W, H);
 
-  // The map on the right: Turkey and every restaurant as a dot in its category colour.
-  const mapW = 660;
-  const mapX = W - 56 - mapW;
-  const mapY = (H - mapW / MAP_RATIO) / 2 + 20;
-  const visited = new Set<string>();
-  drawMap(ctx, mapX, mapY, mapW, { data: [], visited, rings: outline(geo), stats: shareStats(data, visited), url: '' });
-  const r = mapW / 135;
+  // The map on the right: a light grey Turkey and every restaurant as a dot in its category colour.
+  const mapW = 680;
+  const mapX = W - 40 - mapW;
+  const mapY = (H - mapW / MAP_RATIO) / 2 + 10;
+  nightBackground(ctx, W, H, mapX + mapW / 2, mapY + mapW / MAP_RATIO / 2, mapW * 0.6);
+  const none = new Set<string>();
+  drawGreyMap(ctx, mapX, mapY, mapW, { data: [], visited: none, rings: outline(geo, 4000), stats: shareStats(data, none), url: '' });
+  const r = mapW / 170;
   // The lowest category first, so the stars stay on top.
   for (const c of [...CATEGORIES].reverse()) {
-    ctx.fillStyle = c.color;
     for (const x of data.filter((d) => d.category === c.key)) {
       const [px, py] = project(x.lng, x.lat, mapX, mapY, mapW);
       ctx.beginPath();
-      ctx.arc(px, py, c.key === 'recommended' ? r * 0.8 : r * 1.15, 0, Math.PI * 2);
+      ctx.arc(px, py, c.key === 'recommended' ? r * 0.85 : r * 1.2, 0, Math.PI * 2);
+      ctx.fillStyle = PIN[c.key];
       ctx.fill();
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.2;
       ctx.strokeStyle = '#fff';
       ctx.stroke();
     }
   }
 
   // The text on the left.
-  const pad = 72;
-  text(ctx, '✱  MICHELIN REHBERİ', pad, 118, `700 19px ${SANS}`, 'rgba(255,255,255,0.8)', 'left', 3);
-  text(ctx, 'Türkiye 2027', pad, 186, `600 60px ${SERIF}`, '#fff');
-  text(ctx, 'haritası', pad, 250, `italic 600 60px ${SERIF}`, '#fff');
-  text(ctx, `${data.length} restoran tek bir haritada`, pad, 300, `500 22px ${SANS}`, 'rgba(255,255,255,0.9)');
+  const pad = 64;
+  brandLine(ctx, logo, pad, 92, 40, 'left');
+  text(ctx, 'Türkiye 2027', pad, 196, `600 58px ${SERIF}`, '#fff');
+  text(ctx, 'haritası', pad, 258, `600 58px ${SERIF}`, '#fff');
+  text(ctx, `${data.length} restoran tek bir haritada`, pad, 306, `500 22px ${SANS}`, 'rgba(255,255,255,0.9)');
 
   const counts = countByCategory(data);
   CATEGORIES.forEach((c, i) => {
-    const y = 368 + i * 38;
+    const y = 372 + i * 38;
+    // The same dot as on the map: the category colour with a white ring.
     ctx.beginPath();
-    ctx.arc(pad + 9, y - 7, 9, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
+    ctx.arc(pad + 7, y - 6, 7, 0, Math.PI * 2);
+    ctx.fillStyle = PIN[c.key];
     ctx.fill();
-    ctx.beginPath();
-    ctx.arc(pad + 9, y - 7, 5.5, 0, Math.PI * 2);
-    ctx.fillStyle = c.color;
-    ctx.fill();
-    text(ctx, c.label, pad + 30, y, `500 20px ${SANS}`, '#fff');
-    text(ctx, String(counts[c.key]), pad + 330, y, `700 20px ${SANS}`, '#fff', 'right');
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#fff';
+    ctx.stroke();
+    text(ctx, c.label, pad + 26, y, `500 20px ${SANS}`, '#fff');
+    text(ctx, String(counts[c.key]), pad + 360, y, `700 20px ${SANS}`, '#fff', 'right');
   });
 
-  text(ctx, 'Gittiğin restoranları işaretle, haritanı paylaş.', pad, H - 70, `italic 600 22px ${SERIF}`, '#fff');
+  text(ctx, 'Gittiğin restoranları işaretle, haritanı paylaş.', pad, H - 56, `500 19px ${SANS}`, 'rgba(255,255,255,0.65)');
 
   // Headless Chrome takes a screenshot of the page: the canvas fills it.
   document.body.append(canvas);
