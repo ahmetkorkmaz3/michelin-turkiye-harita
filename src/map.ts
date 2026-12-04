@@ -5,10 +5,19 @@ import 'leaflet/dist/leaflet.css';
 import type { Category, Restaurant } from './types';
 import { categoryInfo, isStarred } from './categories';
 import { clusterCategory, pinHtml } from './pins';
+import { escapeHtml } from './escape';
 
 export interface MapApi {
   setVisible(cats: Set<Category>): void;
+  /** Draws our own Turkey map from province shapes. Street tiles then show only when zoomed in. */
+  addLand(geo: GeoJSON.FeatureCollection): void;
 }
+
+/** Street tiles start at this zoom. Below it the map shows only our own Turkey shape. */
+export const STREET_ZOOM = 11;
+
+/** Turkey with some sea around it. The map does not go outside this box. */
+const TURKEY_BOX = L.latLngBounds([33.4, 23.0], [44.2, 47.5]);
 
 interface PinMarker extends L.Marker {
   restaurant: Restaurant;
@@ -45,21 +54,47 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
 }
 
 export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Restaurant) => void): MapApi {
-  const map = L.map(el, { zoomControl: false, minZoom: 4, maxZoom: 18 });
+  const map = L.map(el, {
+    zoomControl: false,
+    minZoom: 5,
+    maxZoom: 18,
+    maxBounds: TURKEY_BOX,
+    maxBoundsViscosity: 0.9,
+    zoomSnap: 0.25,
+  });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+
+  // Our own map sits under the street tiles.
+  map.createPane('land').style.zIndex = '150';
+  map.createPane('province-labels').style.zIndex = '350';
+
   const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
-  L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
-    attribution: 'Zemin &copy; Esri, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
-    className: 'tiles-base',
-    maxNativeZoom: 16,
-    maxZoom: 18,
-  }).addTo(map);
-  L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
-    className: 'tiles-labels',
-    maxNativeZoom: 16,
-    maxZoom: 18,
-    pane: 'overlayPane',
-  }).addTo(map);
+  const streetLayers = (minZoom: number) => [
+    L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+      attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
+      className: 'tiles-base',
+      minZoom,
+      maxNativeZoom: 16,
+      maxZoom: 18,
+    }),
+    L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+      className: 'tiles-labels',
+      minZoom,
+      maxNativeZoom: 16,
+      maxZoom: 18,
+      pane: 'overlayPane',
+    }),
+  ];
+  // Until our own map loads, the street tiles show at every zoom.
+  let streets = streetLayers(0);
+  streets.forEach((t) => t.addTo(map));
+
+  const syncZoom = () => {
+    el.dataset.zoom = String(Math.floor(map.getZoom()));
+    el.classList.toggle('map--streets', map.getZoom() >= STREET_ZOOM);
+  };
+  map.on('zoomend', syncZoom);
 
   const markers = data.map((r) => makeMarker(r, onSelect));
   const starred = L.layerGroup().addTo(map);
@@ -84,8 +119,34 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
       paddingBottomRight: narrow ? [8, 80] : [40, 110],
     });
   } else map.setView([39.0, 35.0], 6);
+  syncZoom();
 
   return {
+    addLand(geo) {
+      streets.forEach((t) => t.remove());
+      streets = streetLayers(STREET_ZOOM);
+      streets.forEach((t) => t.addTo(map));
+      el.classList.add('map--own');
+      map.attributionControl.addAttribution('geoBoundaries (CC BY-SA)');
+
+      L.geoJSON(geo, {
+        pane: 'land',
+        style: () => ({ className: 'province', weight: 1, fillOpacity: 1 }),
+        onEachFeature: (f, layer) => {
+          const name = String(f.properties?.name ?? '');
+          layer.on('mouseover', () => (layer as L.Path).getElement()?.classList.add('province--hover'));
+          layer.on('mouseout', () => (layer as L.Path).getElement()?.classList.remove('province--hover'));
+          const at = f.properties?.label as [number, number] | undefined;
+          if (!at) return;
+          L.marker([at[1], at[0]], {
+            pane: 'province-labels',
+            interactive: false,
+            keyboard: false,
+            icon: L.divIcon({ className: 'province-label', html: `<span>${escapeHtml(name)}</span>`, iconSize: [0, 0] }),
+          }).addTo(map);
+        },
+      }).addTo(map);
+    },
     setVisible(cats) {
       const visible = markers.filter((m) => cats.has(m.restaurant.category));
       starred.clearLayers();

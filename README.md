@@ -54,3 +54,11 @@ Yeni bir rehber yılında şu iki dosyayı da güncelleyin:
 - Vite + TypeScript, çatı yok.
 - Harita: Leaflet ve leaflet.markercluster. Zemin: Esri World Light Gray.
 - Yıldızlı restoranlar hiç gruplanmaz. Bib Gourmand ve Tavsiye pinleri uzak zoomda gruplanır.
+
+## Türkiye haritası
+
+Harita kendi Türkiye şeklimizi `public/data/turkey.json` dosyasından çizer. Dosyada 81 ilin sınırı vardır. Sokak katmanı yalnızca zoom 11 ve üstünde açılır.
+
+- Kaynak: [geoBoundaries](https://www.geoboundaries.org/) `gbOpen/TUR/ADM1`, basitleştirilmiş sürüm.
+- Veri: OpenStreetMap. Lisans: CC BY-SA 2.0.
+- Koordinatlar 3 ondalık basamağa yuvarlandı. Her ilin `label` alanı, il adının haritadaki yerini verir.

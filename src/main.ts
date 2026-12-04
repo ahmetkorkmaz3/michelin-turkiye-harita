@@ -19,6 +19,11 @@ async function start(): Promise<void> {
 
   document.getElementById('count')!.textContent = `${data.length} restoran`;
   const map = createMap(mapEl, data, openModal);
+  // Our own Turkey map. If it does not load, the street tiles stay at every zoom.
+  fetch(`${import.meta.env.BASE_URL}data/turkey.json`)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((geo) => map.addLand(geo))
+    .catch(() => {});
   map.setVisible(new Set<Category>(CATEGORIES.map((c) => c.key)));
   renderFilters(document.getElementById('filters')!, countByCategory(data), (active) => map.setVisible(active));
 }

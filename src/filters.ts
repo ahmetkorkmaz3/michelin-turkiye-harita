@@ -19,8 +19,8 @@ export function toggle(active: Set<Category>, c: Category): Set<Category> {
 const ICONS: Record<Category, string> = {
   'two-stars': '✱✱',
   'one-star': '✱',
-  bib: '☺',
-  recommended: '❦',
+  bib: 'B',
+  recommended: '●',
 };
 
 /** Draws one chip for each category. Every chip starts on. */
@@ -32,7 +32,7 @@ export function renderFilters(el: HTMLElement, counts: Counts, onChange: (active
       b.type = 'button';
       b.className = `chip chip--${c.key}`;
       b.setAttribute('aria-pressed', 'true');
-      b.innerHTML = `<span class="chip__icon" aria-hidden="true">${ICONS[c.key]}</span><span class="chip__label">${c.label}</span><span class="chip__count">${counts[c.key]}</span>`;
+      b.innerHTML = `<span class="chip__icon" aria-hidden="true">${ICONS[c.key]}</span><span class="chip__text"><span class="chip__label">${c.label}</span><span class="chip__short" aria-hidden="true">${c.short}</span></span><span class="chip__count">${counts[c.key]}</span>`;
       b.addEventListener('click', () => {
         active = toggle(active, c.key);
         b.setAttribute('aria-pressed', String(active.has(c.key)));

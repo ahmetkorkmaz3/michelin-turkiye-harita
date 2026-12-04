@@ -14,11 +14,20 @@ const onKey = (e: KeyboardEvent) => {
 export function renderModal(r: Restaurant): HTMLElement {
   const cat = categoryInfo(r.category);
   const meta = [r.price, r.cuisine].filter(Boolean).join(' · ');
-  const gallery = r.images.length
-    ? `<div class="modal__hero"><div class="gallery">${r.images
-        .slice(0, 5)
-        .map((u, i) => `<img src="${escapeHtml(thumb(u, 1000))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}">`)
-        .join('')}</div><svg class="modal__wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22C60 2 120 2 200 18s150 18 200-4v26z"/></svg></div>`
+  const images = r.images.slice(0, 5);
+  const many = images.length > 1;
+  const arrow = (dir: 'prev' | 'next', label: string, path: string) =>
+    `<button type="button" class="gallery__arrow gallery__arrow--${dir}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
+  const gallery = images.length
+    ? `<div class="modal__hero"><div class="gallery" tabindex="-1">${images
+        .map((u, i) => `<img src="${escapeHtml(thumb(u, 1000))}" alt="${escapeHtml(r.name)}, görsel ${i + 1} / ${images.length}" loading="${i === 0 ? 'eager' : 'lazy'}">`)
+        .join('')}</div>${
+        many
+          ? `${arrow('prev', 'Önceki görsel', 'M15 5l-7 7 7 7')}${arrow('next', 'Sonraki görsel', 'M9 5l7 7-7 7')}
+        <div class="gallery__dots" aria-hidden="true">${images.map((_, i) => `<span class="gallery__dot${i === 0 ? ' is-active' : ''}"></span>`).join('')}</div>
+        <p class="gallery__count" aria-live="polite"><span class="gallery__current">1</span> / ${images.length}</p>`
+          : ''
+      }<svg class="modal__wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22C60 2 120 2 200 18s150 18 200-4v26z"/></svg></div>`
     : '';
 
   const el = document.createElement('div');
@@ -45,7 +54,41 @@ export function renderModal(r: Restaurant): HTMLElement {
     if (e.target === el) closeModal();
   });
   el.querySelector('.modal__close')!.addEventListener('click', closeModal);
+  if (many) wireGallery(el, images.length);
   return el;
+}
+
+/** Arrows, dots and the "2 / 5" counter follow the scroll position of the gallery. */
+function wireGallery(el: HTMLElement, total: number): void {
+  const track = el.querySelector('.gallery') as HTMLElement;
+  const dots = [...el.querySelectorAll('.gallery__dot')];
+  const current = el.querySelector('.gallery__current')!;
+  const prev = el.querySelector('.gallery__arrow--prev') as HTMLButtonElement;
+  const next = el.querySelector('.gallery__arrow--next') as HTMLButtonElement;
+  let index = 0;
+
+  const show = (i: number) => {
+    index = Math.max(0, Math.min(total - 1, i));
+    dots.forEach((d, n) => d.classList.toggle('is-active', n === index));
+    current.textContent = String(index + 1);
+    prev.disabled = index === 0;
+    next.disabled = index === total - 1;
+  };
+  const go = (i: number) => {
+    show(i);
+    track.scrollTo?.({ left: index * track.clientWidth, behavior: 'smooth' });
+  };
+
+  prev.addEventListener('click', () => go(index - 1));
+  next.addEventListener('click', () => go(index + 1));
+  track.addEventListener('scroll', () => {
+    if (track.clientWidth) show(Math.round(track.scrollLeft / track.clientWidth));
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') go(index - 1);
+    if (e.key === 'ArrowRight') go(index + 1);
+  });
+  show(0);
 }
 
 export function openModal(r: Restaurant): void {

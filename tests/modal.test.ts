@@ -7,6 +7,29 @@ const imgs = (n: number) => Array.from({ length: n }, (_, i) => `https://prod-pi
 afterEach(() => closeModal());
 
 describe('renderModal', () => {
+  it('shows arrows, dots and a counter when there is more than one image', () => {
+    const el = renderModal(restaurant({ images: imgs(3) }));
+    const prev = el.querySelector('[aria-label="Önceki görsel"]') as HTMLButtonElement;
+    const next = el.querySelector('[aria-label="Sonraki görsel"]') as HTMLButtonElement;
+    expect(el.querySelectorAll('.gallery__dot')).toHaveLength(3);
+    expect(el.querySelector('.gallery__count')!.textContent).toContain('1 / 3');
+    expect(prev.disabled).toBe(true);
+
+    next.click();
+    expect(el.querySelector('.gallery__count')!.textContent).toContain('2 / 3');
+    expect(el.querySelectorAll('.gallery__dot')[1].classList.contains('is-active')).toBe(true);
+    expect(prev.disabled).toBe(false);
+
+    next.click();
+    expect(next.disabled).toBe(true);
+  });
+
+  it('shows no arrows for a single image', () => {
+    const el = renderModal(restaurant({ images: imgs(1) }));
+    expect(el.querySelector('.gallery__arrow')).toBeNull();
+    expect(el.querySelector('.gallery__dots')).toBeNull();
+  });
+
   it('shows name, category, city, price and cuisine', () => {
     const text = renderModal(restaurant()).textContent!;
     expect(text).toContain('ADA Restaurant');
