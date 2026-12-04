@@ -90,25 +90,13 @@ Site bağlantısı X, WhatsApp veya LinkedIn'de paylaşılınca `public/og-image
 
 Komut, macOS'taki Google Chrome'u başsız modda açar ve görseli kaydeder.
 
-## Ölçüm (Google Tag Manager)
+## Ölçüm (Cloudflare Web Analytics)
 
-Yayındaki site Google Tag Manager'ı (`GTM-P8FN4QVN`) yükler. Yerel geliştirmede (`npm run dev`) GTM yüklenmez. Kod `src/analytics.ts` dosyasındadır.
+Yayındaki site Cloudflare Web Analytics scriptini yükler. Yerel geliştirmede (`npm run dev`) script yüklenmez. Kod `src/analytics.ts` dosyasındadır.
 
-Site, `dataLayer` içine şu olayları gönderir. GTM'de her biri için "Custom Event" türünde bir tetikleyici kurun.
-
-| Olay | Ne zaman | Değerler |
-|---|---|---|
-| `restoran_ac` | Restoran detayı açılır | `restoran_id`, `restoran_adi`, `kategori` |
-| `gittim_isaretle`, `gittim_kaldir` | Gittim işareti konur veya kalkar | `restoran_id`, `kategori`, `toplam` |
-| `kategori_sec` | Kategori filtresi değişir | `kategori` (`tumu` ya da `bib,one-star` gibi) |
-| `paylasim_ac` | "Haritanı paylaş" penceresi açılır | `toplam` |
-| `x_paylas`, `instagram_paylas` | Paylaşım düğmesine basılır | `gittigi` |
-| `gorsel_indir` | Görsel iner | `bicim` (`x` ya da `instagram`) |
-| `baglanti_kopyala` | Haritanın bağlantısı kopyalanır | `gittigi` |
-| `paylasilan_harita_ac` | Biri paylaşılan bir harita bağlantısını açar | `restoran_sayisi` |
-| `haritama_ekle` | "Haritama ekle" düğmesine basılır | `eklenen` |
-
-Site, adresi sayfayı yeniden yüklemeden değiştirir (`?restoran=…`, `?kategori=…`). Bu değişiklikleri sayfa görüntülemesi olarak saymak için GTM'de "History Change" tetikleyicisi kullanın.
+- Panel: dash.cloudflare.com → **Analytics & Logs → Web Analytics**.
+- Script çerez kullanmaz. Bu yüzden site çerez onayı istemez.
+- Script, adresin sayfa yenilenmeden değişmesini (`?restoran=…`, `?kategori=…`) de sayfa görüntülemesi olarak sayar.
 
 ## Türkiye haritası
 

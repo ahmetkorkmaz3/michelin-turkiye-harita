@@ -11,13 +11,10 @@ import { matches } from './search';
 import { loadVisited, saveVisited, toggleVisited } from './visited';
 import { openShareDialog, shareUrl } from './share';
 import { readUrl, sharedMapUrl, writeUrl } from './url';
-import { loadGtm, track } from './analytics';
-import { mountConsent } from './consent';
+import { loadCloudflare } from './analytics';
 
-// The tags load only in the built site, and only after the user accepts the cookies.
-mountConsent(() => {
-  if (import.meta.env.PROD) loadGtm();
-});
+// Only the built site counts visits, so local work does not show in the panel.
+if (import.meta.env.PROD) loadCloudflare();
 
 async function start(): Promise<void> {
   const mapEl = document.getElementById('map')!;
@@ -152,7 +149,6 @@ async function start(): Promise<void> {
     });
     if (!shared) document.querySelector('.modal .modal__tags')?.after(visitButton(r, visited.has(r.id), toggle, 'visit visit--modal'));
     openId = r.id;
-    track('restoran_ac', { restoran_id: r.id, restoran_adi: r.name, kategori: r.category });
     if (fromHistory) return;
     if (wasOpen) replaceUrl();
     else {
@@ -180,7 +176,6 @@ async function start(): Promise<void> {
     if (shared) return;
     const on = toggleVisited(visited, r.id);
     saveVisited(visited);
-    track(on ? 'gittim_isaretle' : 'gittim_kaldir', { restoran_id: r.id, kategori: r.category, toplam: visited.size });
     map.setVisited(visited);
     updateList(true);
     document.querySelector('.modal .visit--modal')?.replaceWith(visitButton(r, on, toggle, 'visit visit--modal'));
@@ -205,7 +200,6 @@ async function start(): Promise<void> {
     shareBar
       .querySelector('.share-bar__button')
       ?.addEventListener('click', () => {
-        track('paylasim_ac', { toplam: visited.size });
         openShareDialog({ data, visited, geo, link: sharedMapUrl(shareUrl(), visited) });
       });
     if (grew) {
@@ -236,7 +230,6 @@ async function start(): Promise<void> {
         <button type="button" class="shared-banner__button" data-act="leave">Kendi haritam</button>
       </div>`;
     banner.querySelector('[data-act="add"]')?.addEventListener('click', () => {
-      track('haritama_ekle', { eklenen: fresh });
       shared!.forEach((id) => visited.add(id));
       saveVisited(visited);
       leaveShared(true);
@@ -274,7 +267,6 @@ async function start(): Promise<void> {
     updateList();
   });
   drawBanner();
-  if (shared) track('paylasilan_harita_ac', { restoran_sayisi: shared.size });
   drawShareBar();
   const counts = countByCategory(data);
   const first = initial.restaurant ? byId.get(initial.restaurant) : undefined;
@@ -288,7 +280,6 @@ async function start(): Promise<void> {
     (next, picked) => {
       active = next;
       chosen = picked;
-      track('kategori_sec', { kategori: [...picked].join(',') || 'tumu' });
       map.setVisible(next);
       replaceUrl();
       updateList();

@@ -1,7 +1,6 @@
 import type { Category, Restaurant } from './types';
 import { CATEGORIES, isStarred } from './categories';
 import { dialogShell, openDialog } from './modal';
-import { track } from './analytics';
 
 export type ShareFormat = 'x' | 'instagram';
 
@@ -482,7 +481,6 @@ export function openShareDialog(input: ShareInput): void {
   };
   const save = () => {
     if (!blob) return;
-    track('gorsel_indir', { bicim: format });
     download(blob, FORMATS[format].file);
   };
   const xIntent = () => `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
@@ -491,7 +489,6 @@ export function openShareDialog(input: ShareInput): void {
       On a computer the image goes to the clipboard and X opens with the text: the user pastes the image. */
   const shareOnX = async () => {
     if (!blob) return;
-    track('x_paylas', { gittigi: stats.visited });
     if (useSheetForX()) {
       nativeShare();
       return;
@@ -533,7 +530,6 @@ export function openShareDialog(input: ShareInput): void {
       if (canShareFile())
         list.push(
           button("Instagram'da paylaş", 'is-primary', () => {
-            track('instagram_paylas', { gittigi: stats.visited });
             nativeShare();
           }),
         );
@@ -585,7 +581,6 @@ export function openShareDialog(input: ShareInput): void {
       linkInput.select();
       return;
     }
-    track('baglanti_kopyala', { gittigi: stats.visited });
     linkCopy.textContent = 'Kopyalandı';
     window.setTimeout(() => (linkCopy.textContent = 'Kopyala'), 2000);
   });
