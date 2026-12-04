@@ -354,3 +354,16 @@ body.modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .modal, .modal__card, .pin { animation: none; transition: none; }
 }
+
+/* Credit line */
+.credit {
+  padding: 6px 14px;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.credit a { color: var(--red); }
