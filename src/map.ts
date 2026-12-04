@@ -1,0 +1,79 @@
+import './leaflet-global';
+import L from 'leaflet';
+import 'leaflet.markercluster';
+import 'leaflet/dist/leaflet.css';
+import type { Category, Restaurant } from './types';
+import { categoryInfo, isStarred } from './categories';
+import { clusterCategory, pinHtml } from './pins';
+
+export interface MapApi {
+  setVisible(cats: Set<Category>): void;
+}
+
+interface PinMarker extends L.Marker {
+  restaurant: Restaurant;
+}
+
+function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker {
+  const size = isStarred(r.category) ? 48 : 40;
+  const marker = L.marker([r.lat, r.lng], {
+    icon: L.divIcon({ html: pinHtml(r), className: 'pin-icon', iconSize: [size, size] }),
+    keyboard: true,
+    title: r.name,
+    riseOnHover: true,
+    zIndexOffset: isStarred(r.category) ? 1000 : 0,
+  }) as PinMarker;
+  marker.restaurant = r;
+  marker.on('click', () => onSelect(r));
+  return marker;
+}
+
+function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
+  const children = cluster.getAllChildMarkers() as PinMarker[];
+  const cat = clusterCategory(children.map((m) => m.restaurant.category));
+  const count = cluster.getChildCount();
+  return L.divIcon({
+    html: `<div class="cluster" style="--c:${categoryInfo(cat).color}"><span>${count}</span></div>`,
+    className: 'cluster-icon',
+    iconSize: [42, 42],
+  });
+}
+
+export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Restaurant) => void): MapApi {
+  const map = L.map(el, { zoomControl: false, minZoom: 5, maxZoom: 18 });
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
+  L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
+    attribution: 'Zemin &copy; Esri, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
+    maxNativeZoom: 16,
+    maxZoom: 18,
+  }).addTo(map);
+  L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+    maxNativeZoom: 16,
+    maxZoom: 18,
+    pane: 'overlayPane',
+  }).addTo(map);
+
+  const markers = data.map((r) => makeMarker(r, onSelect));
+  const starred = L.layerGroup().addTo(map);
+  const clustered = L.markerClusterGroup({
+    iconCreateFunction: clusterIcon,
+    showCoverageOnHover: false,
+    maxClusterRadius: 50,
+    spiderfyOnMaxZoom: true,
+  }).addTo(map);
+
+  const bounds = L.latLngBounds(data.map((r) => [r.lat, r.lng] as L.LatLngTuple));
+  if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
+  else map.setView([39.0, 35.0], 6);
+
+  return {
+    setVisible(cats) {
+      const visible = markers.filter((m) => cats.has(m.restaurant.category));
+      starred.clearLayers();
+      clustered.clearLayers();
+      visible.filter((m) => isStarred(m.restaurant.category)).forEach((m) => starred.addLayer(m));
+      clustered.addLayers(visible.filter((m) => !isStarred(m.restaurant.category)));
+    },
+  };
+}
