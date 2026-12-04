@@ -16,7 +16,7 @@ export function toggle(active: Set<Category>, c: Category): Set<Category> {
   return next;
 }
 
-const ICONS: Record<Category, string> = {
+export const ICONS: Record<Category, string> = {
   'two-stars': '✱✱',
   'one-star': '✱',
   bib: 'B',

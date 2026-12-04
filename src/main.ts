@@ -4,6 +4,7 @@ import { CATEGORIES } from './categories';
 import { createMap } from './map';
 import { countByCategory, renderFilters } from './filters';
 import { openModal } from './modal';
+import { mountLegendButton } from './legend';
 
 async function start(): Promise<void> {
   const mapEl = document.getElementById('map')!;
@@ -25,7 +26,9 @@ async function start(): Promise<void> {
     .then((geo) => map.addLand(geo))
     .catch(() => {});
   map.setVisible(new Set<Category>(CATEGORIES.map((c) => c.key)));
-  renderFilters(document.getElementById('filters')!, countByCategory(data), (active) => map.setVisible(active));
+  const counts = countByCategory(data);
+  renderFilters(document.getElementById('filters')!, counts, (active) => map.setVisible(active));
+  mountLegendButton(document.querySelector('.hero')!, counts);
 }
 
 start();

@@ -221,6 +221,42 @@ body::after {
   min-height: 1em;
 }
 
+/* "What do the categories mean?" button under the title */
+.legend-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 14px 6px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 16px -8px rgba(40, 80, 70, 0.45);
+  color: #24443b;
+  font: 600 13px/1 var(--sans);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s var(--spring);
+}
+
+.legend-button__i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #24443b;
+  color: #fff;
+  font: italic 600 13px/1 var(--serif);
+}
+
+@media (hover: hover) { .legend-button:hover { transform: translateY(-2px); } }
+.legend-button:active { transform: scale(0.96); }
+.legend-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 /* Filter dock, bottom centre.
    On: soft colour background, solid colour icon. Off: no colour at all, faded. */
 .dock {
@@ -682,6 +718,13 @@ body::after {
   color: var(--ink-soft);
 }
 
+.modal__about {
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
 .modal__meta {
   margin: 14px 0 0;
   padding-top: 14px;
@@ -720,6 +763,76 @@ body::after {
 .modal__link:hover .modal__arrow { transform: translateX(4px); }
 .modal__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* Category guide */
+.modal__card--legend { width: min(520px, 100%); }
+.legend { padding-top: 30px; }
+
+.legend__eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--wine);
+}
+
+.legend .modal__title { margin-top: 6px; padding-right: 40px; font-size: 30px; }
+
+.legend__list {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legend__row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 14px;
+  padding: 14px 16px 14px 14px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+}
+
+.legend__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c);
+  color: #fff;
+  font: 600 14px/1 var(--serif);
+  letter-spacing: -1px;
+}
+
+.legend__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 2px 0 0;
+  font: 600 19px/1.15 var(--serif);
+  color: color-mix(in srgb, var(--c) 75%, var(--ink));
+}
+
+.legend__count {
+  font: 500 12px/1 var(--sans);
+  color: var(--ink-soft);
+}
+
+.legend__meaning { margin: 6px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.legend__detail { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-soft); }
+
+.legend__note {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px) scale(0.94); opacity: 0; } }
 @keyframes float-in { from { transform: translateY(-24px); opacity: 0; } }
@@ -733,6 +846,8 @@ body::after {
   .hero__place { font-size: 40px; }
   .hero__year { font-size: 13px; }
   .hero__count { margin-top: 4px; font-size: 12px; }
+  .legend-button { margin-top: 10px; font-size: 12px; }
+  .legend .modal__title { font-size: 26px; }
 
   /* Four equal buttons in one row, no scrolling: icon, short label, count. */
   .dock {
