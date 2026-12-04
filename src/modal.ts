@@ -6,6 +6,7 @@ import { cityName, describe } from './describe';
 
 let current: HTMLElement | null = null;
 let lastFocus: HTMLElement | null = null;
+let onClose: (() => void) | null = null;
 
 const onKey = (e: KeyboardEvent) => {
   if (e.key === 'Escape') closeModal();
@@ -103,13 +104,21 @@ function wireGallery(el: HTMLElement, total: number): void {
   show(0);
 }
 
-export function openModal(r: Restaurant): void {
-  openDialog(renderModal(r));
+export function openModal(r: Restaurant, whenClosed?: () => void): void {
+  openDialog(renderModal(r), whenClosed);
 }
 
-/** Shows a dialog from dialogShell. Only one dialog is open at a time. */
-export function openDialog(el: HTMLElement): void {
-  if (current) closeModal();
+/** True while a dialog is open. */
+export const isModalOpen = (): boolean => current !== null;
+
+/** Shows a dialog from dialogShell. Only one dialog is open at a time.
+    whenClosed runs when this dialog closes, but not when a new dialog takes its place. */
+export function openDialog(el: HTMLElement, whenClosed?: () => void): void {
+  if (current) {
+    onClose = null;
+    closeModal();
+  }
+  onClose = whenClosed ?? null;
   lastFocus = document.activeElement as HTMLElement | null;
   current = el;
   document.body.append(current);
@@ -126,4 +135,7 @@ export function closeModal(): void {
   document.removeEventListener('keydown', onKey);
   lastFocus?.focus?.();
   lastFocus = null;
+  const done = onClose;
+  onClose = null;
+  done?.();
 }
