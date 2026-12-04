@@ -12,8 +12,12 @@ import { loadVisited, saveVisited, toggleVisited } from './visited';
 import { openShareDialog, shareUrl } from './share';
 import { readUrl, sharedMapUrl, writeUrl } from './url';
 import { loadGtm, track } from './analytics';
+import { mountConsent } from './consent';
 
-if (import.meta.env.PROD) loadGtm();
+// The tags load only in the built site, and only after the user accepts the cookies.
+mountConsent(() => {
+  if (import.meta.env.PROD) loadGtm();
+});
 
 async function start(): Promise<void> {
   const mapEl = document.getElementById('map')!;

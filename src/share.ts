@@ -58,8 +58,8 @@ export function shareText(s: ShareStats, url: string): string {
 
 export const shareUrl = (): string => `${location.origin}${import.meta.env.BASE_URL}`;
 
-/** Turkey outline points as [lng, lat]. Long rings keep only every n-th point: the image is small. */
-export function outline(geo: GeoJSON.FeatureCollection | null): [number, number][][] {
+/** Turkey outline points as [lng, lat]. A ring longer than maxPoints keeps only every n-th point. */
+export function outline(geo: GeoJSON.FeatureCollection | null, maxPoints = 300): [number, number][][] {
   if (!geo) return [];
   const rings: [number, number][][] = [];
   for (const f of geo.features) {
@@ -68,7 +68,7 @@ export function outline(geo: GeoJSON.FeatureCollection | null): [number, number]
     for (const poly of polys) {
       const ring = poly[0] as [number, number][];
       if (ring.length < 8) continue;
-      const step = Math.max(1, Math.ceil(ring.length / 300));
+      const step = Math.max(1, Math.ceil(ring.length / maxPoints));
       rings.push(ring.filter((_, i) => i % step === 0));
     }
   }
@@ -97,6 +97,8 @@ export interface DrawInput {
   rings: [number, number][][];
   stats: ShareStats;
   url: string;
+  /** The MICHELIN Guide icon. Without it the image shows a text star. */
+  logo?: CanvasImageSource | null;
 }
 
 export function drawMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
@@ -199,92 +201,277 @@ export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: num
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
 }
 
-/** One line for each category: a dot, the name and "2 / 16". */
-function categoryRows(ctx: CanvasRenderingContext2D, s: ShareStats, x: number, y: number, width: number, row: number, size: number): void {
+/** Pin colours for the light grey map in the share image. Each one stands out on grey. */
+const PIN: Record<Category, string> = {
+  'two-stars': '#7a0f24',
+  'one-star': '#e4002b',
+  bib: '#e8771e',
+  recommended: '#2e2e30',
+};
+/** Colours for the dots and bars on the dark part of the image. */
+const BAR: Record<Category, string> = {
+  'two-stars': '#ff4d6d',
+  'one-star': '#ff6b4a',
+  bib: '#ffa94d',
+  recommended: '#d6d6d6',
+};
+const INK = '#14060a';
+
+/** The dark background of the share image: deep wine with a soft glow behind the map. */
+function nightBackground(ctx: CanvasRenderingContext2D, w: number, h: number, glowX: number, glowY: number, glowR: number): void {
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#2a0a12');
+  g.addColorStop(1, INK);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const r = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowR);
+  r.addColorStop(0, 'rgba(200, 16, 46, 0.45)');
+  r.addColorStop(1, 'rgba(200, 16, 46, 0)');
+  ctx.fillStyle = r;
+  ctx.fillRect(0, 0, w, h);
+}
+
+/** One visited restaurant: a soft glow, a white ring and a disc in the category colour. */
+function pin(ctx: CanvasRenderingContext2D, px: number, py: number, size: number, color: string): void {
+  const halo = ctx.createRadialGradient(px, py, size * 0.6, px, py, size * 2.6);
+  halo.addColorStop(0, `${color}88`);
+  halo.addColorStop(1, `${color}00`);
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(px, py, size * 2.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(px, py, size, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = size * 0.6;
+  ctx.shadowOffsetY = size * 0.15;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowOffsetY = 0;
+  ctx.lineWidth = size * 0.28;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke();
+}
+
+/** The map for the share image: a light grey country on the dark background, small dots for all restaurants
+    and coloured pins for the visited ones. With a few pins, each pin gets its name. */
+function drawGreyMap(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, input: DrawInput): void {
+  ctx.save();
+  ctx.beginPath();
+  for (const ring of input.rings) {
+    ring.forEach(([lng, lat], i) => {
+      const [px, py] = project(lng, lat, x, y, width);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    });
+    ctx.closePath();
+  }
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = width / 25;
+  ctx.shadowOffsetY = width / 90;
+  ctx.fillStyle = '#e6e4e1';
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+  ctx.lineWidth = width / 1000;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+
+  const small = Math.max(1.5, width / 320);
+  ctx.fillStyle = 'rgba(40, 40, 42, 0.28)';
+  for (const r of input.data) {
+    if (input.visited.has(r.id)) continue;
+    const [px, py] = project(r.lng, r.lat, x, y, width);
+    ctx.beginPath();
+    ctx.arc(px, py, small, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const went = input.data.filter((r) => input.visited.has(r.id));
+  // Fewer pins can be bigger. Many pins stay smaller, so the map does not fill up.
+  const size = (width / 58) * (went.length <= 3 ? 1.5 : went.length <= 12 ? 1.15 : 0.85);
+  // The highest distinction goes on top.
+  const rankOf = (c: Category) => CATEGORIES.findIndex((k) => k.key === c);
+  went.sort((a, b) => rankOf(b.category) - rankOf(a.category));
+  for (const r of went) {
+    const [px, py] = project(r.lng, r.lat, x, y, width);
+    pin(ctx, px, py, size, PIN[r.category]);
+  }
+  if (went.length > 0 && went.length <= 5) labels(ctx, went.reverse(), x, y, width, size);
+}
+
+/** Name tags next to the pins. A tag that hits an earlier tag is left out. */
+function labels(ctx: CanvasRenderingContext2D, went: Restaurant[], x: number, y: number, width: number, size: number): void {
+  const font = `600 ${Math.round(width / 46)}px ${SANS}`;
+  ctx.font = font;
+  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  const hit = (a: (typeof placed)[0]) => placed.some((b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+  const h = Math.round(width / 28);
+  for (const r of went) {
+    const [px, py] = project(r.lng, r.lat, x, y, width);
+    const w = ctx.measureText(r.name).width + h * 0.9;
+    // Right of the pin first, then left, then above.
+    const tries = [
+      { x: px + size * 1.8, y: py - h / 2 },
+      { x: px - size * 1.8 - w, y: py - h / 2 },
+      { x: px - w / 2, y: py - size * 1.8 - h },
+    ];
+    // A tag must stay inside the image.
+    const inside = (t: { x: number }) => t.x >= 16 && t.x + w <= ctx.canvas.width / SCALE - 16;
+    const box = tries.find((t) => inside(t) && !hit({ ...t, w, h }));
+    if (!box) continue;
+    placed.push({ ...box, w, h });
+    roundRect(ctx, box.x, box.y, w, h, h / 2);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    text(ctx, r.name, box.x + w / 2, box.y + h * 0.68, font, '#fff', 'center');
+  }
+}
+
+/** A thin bar with a bright part for the share of visited restaurants. */
+function bar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, part: number, color: string): void {
+  roundRect(ctx, x, y, w, h, h / 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.fill();
+  if (part <= 0) return;
+  roundRect(ctx, x, y, Math.max(h, w * Math.min(1, part)), h, h / 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+/** One line for each category: the name, "2 / 16" and a bar. */
+function categoryBars(ctx: CanvasRenderingContext2D, s: ShareStats, x: number, y: number, width: number, row: number, size: number): void {
   CATEGORIES.forEach((c, i) => {
     const cy = y + i * row;
     const { visited, total } = s.byCategory[c.key];
     ctx.beginPath();
-    ctx.arc(x + size * 0.45, cy - size * 0.35, size * 0.42, 0, Math.PI * 2);
-    ctx.fillStyle = '#fff';
+    ctx.arc(x + size * 0.35, cy - size * 0.35, size * 0.32, 0, Math.PI * 2);
+    ctx.fillStyle = BAR[c.key];
     ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x + size * 0.45, cy - size * 0.35, size * 0.26, 0, Math.PI * 2);
-    ctx.fillStyle = c.color;
-    ctx.fill();
-    text(ctx, c.label, x + size * 1.3, cy, `500 ${size}px ${SANS}`, visited ? '#fff' : 'rgba(255,255,255,0.7)');
-    text(ctx, `${visited} / ${total}`, x + width, cy, `600 ${size}px ${SANS}`, '#fff', 'right');
+    text(ctx, c.label, x + size * 1.1, cy, `500 ${size}px ${SANS}`, visited ? '#fff' : 'rgba(255,255,255,0.6)');
+    text(ctx, `${visited} / ${total}`, x + width, cy, `700 ${size}px ${SANS}`, visited ? '#fff' : 'rgba(255,255,255,0.6)', 'right');
+    bar(ctx, x, cy + size * 0.45, width, Math.max(4, size * 0.28), total ? visited / total : 0, BAR[c.key]);
   });
+}
+
+const percent = (s: ShareStats): string => {
+  const p = s.total ? (s.visited / s.total) * 100 : 0;
+  return `%${p < 10 && p > 0 ? p.toFixed(1).replace('.', ',') : Math.round(p)}`;
+};
+
+const shortUrl = (url: string): string => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/** The big count of visited restaurants: a heavy sans font with tight letters, then "/ 286" in a small size. */
+function bigCount(ctx: CanvasRenderingContext2D, s: ShareStats, x: number, y: number, size: number, align: 'left' | 'center'): void {
+  const font = `700 ${size}px ${SANS}`;
+  const rest = `/ ${s.total}`;
+  const restFont = `500 ${Math.round(size * 0.26)}px ${SANS}`;
+  ctx.font = font;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${-size * 0.04}px`;
+  const nw = ctx.measureText(String(s.visited)).width;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
+  ctx.font = restFont;
+  const rw = ctx.measureText(rest).width;
+  const gap = size * 0.08;
+  const left = align === 'center' ? x - (nw + gap + rw) / 2 : x;
+  text(ctx, String(s.visited), left, y, font, '#fff', 'left', -size * 0.04);
+  text(ctx, rest, left + nw + gap, y, restFont, 'rgba(255,255,255,0.55)');
+}
+
+const BRAND = 'MICHELIN REHBERİ · TÜRKİYE 2027';
+
+/** The top line: the MICHELIN Guide icon and "MICHELIN REHBERİ · TÜRKİYE 2027". y is the middle of the line. */
+function brandLine(ctx: CanvasRenderingContext2D, logo: CanvasImageSource | null | undefined, x: number, y: number, size: number, align: 'left' | 'center'): void {
+  const font = `700 ${Math.round(size * 0.42)}px ${SANS}`;
+  const spacing = size * 0.07;
+  ctx.font = font;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px`;
+  const tw = ctx.measureText(BRAND).width;
+  (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
+  const gap = size * 0.4;
+  const left = align === 'center' ? x - (size + gap + tw) / 2 : x;
+  if (logo) {
+    ctx.save();
+    roundRect(ctx, left, y - size / 2, size, size, size * 0.22);
+    ctx.clip();
+    ctx.drawImage(logo, left, y - size / 2, size, size);
+    ctx.restore();
+  } else {
+    text(ctx, '✱', left + size / 2, y + size * 0.3, `700 ${size * 0.8}px ${SANS}`, '#fff', 'center');
+  }
+  text(ctx, BRAND, left + size + gap, y + size * 0.15, font, 'rgba(255,255,255,0.85)', 'left', spacing);
+}
+
+let logoImage: Promise<HTMLImageElement | null> | null = null;
+/** Loads the MICHELIN Guide icon once. Gives null when it does not load. */
+function loadLogo(): Promise<HTMLImageElement | null> {
+  logoImage ??= new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => res(null);
+    img.src = `${import.meta.env.BASE_URL}michelin-logo.png`;
+  });
+  return logoImage;
 }
 
 function drawX(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const { width: w, height: h } = FORMATS.x;
   const s = input.stats;
-  background(ctx, w, h);
-  const pad = 72;
-  text(ctx, '✱  MICHELIN REHBERİ · TÜRKİYE 2027', pad, 104, `700 20px ${SANS}`, 'rgba(255,255,255,0.8)', 'left', 3);
-  text(ctx, 'Benim Michelin haritam', pad, 172, `600 52px ${SERIF}`, '#fff');
-  // The map on the right half.
-  const mapW = 640;
-  const mapX = w - pad - mapW + 10;
-  const mapY = (h - mapW / MAP_RATIO) / 2 + 30;
-  drawMap(ctx, mapX, mapY, mapW, input);
-  // The number on the left.
-  text(ctx, String(s.visited), pad - 6, 340, `700 140px ${SERIF}`, '#fff');
-  text(ctx, `/ ${s.total} restorana gittim`, pad, 384, `500 26px ${SANS}`, 'rgba(255,255,255,0.9)');
-  categoryRows(ctx, s, pad, 444, 360, 32, 19);
-  text(ctx, 'Sen kaç tanesine gittin?', pad, h - 62, `italic 600 24px ${SERIF}`, '#fff');
-  text(ctx, input.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), w - pad, h - 62, `500 18px ${SANS}`, 'rgba(255,255,255,0.75)', 'right');
+  const mapW = 700;
+  const mapX = w - mapW - 36;
+  const mapY = (h - mapW / MAP_RATIO) / 2 - 10;
+  nightBackground(ctx, w, h, mapX + mapW / 2, mapY + mapW / MAP_RATIO / 2, mapW * 0.6);
+  const pad = 64;
+  brandLine(ctx, input.logo, pad, 84, 40, 'left');
+  text(ctx, 'Benim Michelin haritam', pad, 150, `600 44px ${SERIF}`, '#fff');
+  drawGreyMap(ctx, mapX, mapY, mapW, input);
+  bigCount(ctx, s, pad, 330, 140, 'left');
+  text(ctx, `restorana gittim · ${percent(s)}`, pad, 376, `500 22px ${SANS}`, 'rgba(255,255,255,0.9)');
+  categoryBars(ctx, s, pad, 440, 380, 40, 17);
+  text(ctx, shortUrl(input.url), pad, h - 48, `500 13px ${SANS}`, 'rgba(255,255,255,0.55)');
 }
 
 function drawInstagram(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const { width: w, height: h } = FORMATS.instagram;
   const s = input.stats;
-  background(ctx, w, h);
   const cx = w / 2;
+  const mapW = 1020;
+  const mapX = (w - mapW) / 2;
+  const mapY = 470;
+  const mapH = mapW / MAP_RATIO;
+  nightBackground(ctx, w, h, cx, mapY + mapH / 2, 700);
   // Instagram covers about 250 px at the top and the bottom of a story with its own controls.
-  text(ctx, '✱  MICHELIN REHBERİ · TÜRKİYE 2027', cx, 270, `700 30px ${SANS}`, 'rgba(255,255,255,0.8)', 'center', 4);
-  text(ctx, 'Benim Michelin haritam', cx, 360, `600 76px ${SERIF}`, '#fff', 'center');
-  text(ctx, String(s.visited), cx, 610, `700 260px ${SERIF}`, '#fff', 'center');
-  text(ctx, `/ ${s.total} restorana gittim`, cx, 680, `500 42px ${SANS}`, 'rgba(255,255,255,0.9)', 'center');
-  const mapW = 940;
-  const mapY = 740;
-  drawMap(ctx, (w - mapW) / 2, mapY, mapW, input);
-  const rowsY = mapY + mapW / MAP_RATIO + 100;
-  categoryRows(ctx, s, 150, rowsY, w - 300, 64, 36);
-  const names = s.names.slice(0, 3);
-  if (names.length) {
-    const more = s.names.length - names.length;
-    const line = names.join(' · ') + (more > 0 ? ` +${more}` : '');
-    ctx.font = `italic 500 34px ${SERIF}`;
-    text(ctx, fit(ctx, line, w - 240), cx, rowsY + 3 * 64 + 90, `italic 500 34px ${SERIF}`, 'rgba(255,255,255,0.85)', 'center');
-  }
-  text(ctx, 'Sen kaç tanesine gittin?', cx, h - 300, `italic 600 52px ${SERIF}`, '#fff', 'center');
-  text(ctx, input.url.replace(/^https?:\/\//, '').replace(/\/$/, ''), cx, h - 245, `500 30px ${SANS}`, 'rgba(255,255,255,0.75)', 'center');
+  brandLine(ctx, input.logo, cx, 280, 64, 'center');
+  text(ctx, 'Benim Michelin haritam', cx, 385, `600 74px ${SERIF}`, '#fff', 'center');
+  drawGreyMap(ctx, mapX, mapY, mapW, input);
+  const numY = mapY + mapH + 260;
+  bigCount(ctx, s, cx, numY, 250, 'center');
+  text(ctx, `restorana gittim · ${percent(s)}`, cx, numY + 70, `500 40px ${SANS}`, 'rgba(255,255,255,0.9)', 'center');
+  categoryBars(ctx, s, 150, numY + 170, w - 300, 68, 32);
+  text(ctx, shortUrl(input.url), cx, h - 280, `500 24px ${SANS}`, 'rgba(255,255,255,0.55)', 'center');
 }
 
-/** Cuts the text with "…" until it fits in maxWidth. */
-function fit(ctx: CanvasRenderingContext2D, s: string, maxWidth: number): string {
-  if (ctx.measureText(s).width <= maxWidth) return s;
-  let t = s;
-  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxWidth) t = t.slice(0, -1);
-  return `${t.trimEnd()}…`;
-}
+const SCALE = 2;
 
 /** Draws the share image on a new canvas. Gives null when the browser has no canvas. */
 export async function drawShareImage(format: ShareFormat, input: DrawInput): Promise<HTMLCanvasElement | null> {
   const { width, height } = FORMATS[format];
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  // The image is drawn at two times the size, so the coast and the text stay sharp on a phone screen.
+  canvas.width = width * SCALE;
+  canvas.height = height * SCALE;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
+  ctx.scale(SCALE, SCALE);
   // The web fonts must be ready before the canvas uses them.
   await Promise.all(
     [`700 100px ${SERIF}`, `italic 600 40px ${SERIF}`, `500 30px ${SANS}`, `700 30px ${SANS}`].map((f) =>
       document.fonts?.load(f).catch(() => undefined),
     ),
   );
+  if (input.logo === undefined) input = { ...input, logo: await loadLogo() };
   if (format === 'x') drawX(ctx, input);
   else drawInstagram(ctx, input);
   return canvas;
@@ -318,7 +505,7 @@ export interface ShareInput {
 export function openShareDialog(input: ShareInput): void {
   const stats = shareStats(input.data, input.visited);
   const url = shareUrl();
-  const draw: DrawInput = { data: input.data, visited: input.visited, rings: outline(input.geo), stats, url };
+  const draw: DrawInput = { data: input.data, visited: input.visited, rings: outline(input.geo, 4000), stats, url };
   const el = dialogShell(
     'modal__card--share',
     'share-title',

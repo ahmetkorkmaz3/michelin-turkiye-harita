@@ -53,3 +53,4 @@ describe('the map in the image', () => {
     expect(outline(null)).toEqual([]);
   });
 });
+
