@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { thumb, pinHtml, clusterCategory } from '../src/pins';
+import { thumb, pinHtml, pinSize } from '../src/pins';
 import { restaurant } from './fixtures';
 
 const render = (html: string) => {
@@ -38,11 +38,21 @@ describe('pinHtml', () => {
   it('escapes the restaurant name', () => {
     expect(pinHtml(restaurant({ name: 'A<b>' }))).toContain('A&lt;b&gt;');
   });
-});
 
-describe('clusterCategory', () => {
-  it('picks the highest category in the group', () => {
-    expect(clusterCategory(['recommended', 'bib'])).toBe('bib');
-    expect(clusterCategory(['recommended'])).toBe('recommended');
+  it('shows a drop pin with no image for Bib and recommended restaurants', () => {
+    for (const category of ['bib', 'recommended'] as const) {
+      const el = render(pinHtml(restaurant({ category })));
+      expect(el.classList.contains('pin--drop')).toBe(true);
+      expect(el.querySelector('img')).toBeNull();
+      expect(el.querySelector('svg')).not.toBeNull();
+    }
+  });
+
+  it('gives the pin a pointer at the bottom, so the tip marks the place', () => {
+    const star = pinSize('one-star');
+    expect(star.anchor).toEqual([star.width / 2, star.height]);
+    const drop = pinSize('bib');
+    expect(drop.anchor).toEqual([drop.width / 2, drop.height]);
+    expect(pinSize('two-stars').width).toBeGreaterThan(star.width);
   });
 });

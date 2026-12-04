@@ -20,13 +20,15 @@ async function start(): Promise<void> {
 
   document.getElementById('count')!.textContent = `${data.length} restoran`;
   const map = createMap(mapEl, data, openModal);
-  // Our own Turkey map. If it does not load, the street tiles stay at every zoom.
+  // Our own Turkey shape. If it does not load, the plain map shows.
   fetch(`${import.meta.env.BASE_URL}data/turkey.json`)
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
     .then((geo) => map.addLand(geo))
     .catch(() => {});
   map.setVisible(new Set<Category>(CATEGORIES.map((c) => c.key)));
   const counts = countByCategory(data);
+  // Ask for the user's location. If they allow it, the map opens near them.
+  map.locate();
   renderFilters(document.getElementById('filters')!, counts, (active) => map.setVisible(active));
   mountLegendButton(document.querySelector('.hero')!, counts);
 }
