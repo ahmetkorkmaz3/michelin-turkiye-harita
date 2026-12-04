@@ -40,7 +40,7 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
 }
 
 export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Restaurant) => void): MapApi {
-  const map = L.map(el, { zoomControl: false, minZoom: 5, maxZoom: 18 });
+  const map = L.map(el, { zoomControl: false, minZoom: 4, maxZoom: 18 });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
   L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
