@@ -2,10 +2,18 @@
 
 2027 MICHELIN Rehberi Türkiye seçkisindeki 286 restoranı tek bir haritada gösteren statik bir site.
 
-- Her restoran haritada küçük, yuvarlak bir görselle görünür.
-- Pinin çerçeve rengi kategoriyi gösterir: İki Yıldız, Bir Yıldız, Bib Gourmand, Michelin'in Tavsiyesi.
-- Üst çubuktaki düğmeler kategorileri açar ve kapatır.
-- Bir pine tıklayınca görseller, ad, kategori, şehir, fiyat ve mutfak bilgisi açılır.
+**Site:** https://ahmetkorkmaz3.github.io/michelin-turkiye-harita/
+
+## Özellikler
+
+- **Kırmızı çerçeveli harita.** Harita bir resim çerçevesi gibi kırmızı bir çerçevenin içinde durur. Yakın zoomda sokaklar net görünür.
+- **Konuma göre açılış.** Site konum izni ister. İzin verilirse harita size en yakın restoranları gösterir.
+- **Fotoğraflı pinler.** Her restoran yumuşak köşeli, kare bir fotoğrafla görünür. Yıldız ve Bib Gourmand pinlerinde bir rozet vardır.
+- **Liste.** Haritanın yanındaki liste tüm restoranları gösterir: önce haritada görünenler, sonra diğerleri en yakından uzağa. Bir karta tıklayınca harita o restorana gider. İkinci tıklama detayları açar.
+- **Arama.** Arama kutusu ad, şehir, mutfak ve kategori içinde arar. Türkçe harfler olmadan da bulur: "sisci" yazınca "Şişçi" çıkar.
+- **Gittim işareti.** Gittiğiniz restoranları işaretleyebilirsiniz. İşaretler haritada yeşil bir tik olarak görünür. "Gittiklerim" sekmesi yalnızca işaretli restoranları gösterir. İşaretler yalnızca tarayıcınızda (`localStorage`) kalır.
+- **Paylaşım görseli.** "Haritanı paylaş" düğmesi X (1200×675) ve Instagram hikâyesi (1080×1920) için bir görsel çizer. Görselde gittiğiniz restoranların haritası ve sayıları vardır.
+- **Kategori filtresi.** Alttaki düğmeler İki Yıldız, Bir Yıldız, Bib Gourmand ve Michelin'in Tavsiyesi kategorilerini açar ve kapatır.
 
 Bu site ticari değildir ve resmî bir MICHELIN sitesi değildir. Veri ve görseller MICHELIN Rehberi'ne aittir.
 
@@ -17,6 +25,8 @@ npm run dev
 ```
 
 Site `http://localhost:5173/michelin-turkiye-harita/` adresinde açılır.
+
+Harita zemini için bir CARTO anahtarı kullanın. `.env.example` dosyasını `.env` adıyla kopyalayın ve `VITE_CARTO_KEY` değerini yazın. Anahtar yoksa harita Esri açık gri zeminini kullanır. `.env` dosyasını commit etmeyin.
 
 | Komut | Ne yapar |
 |-------|----------|
@@ -47,17 +57,29 @@ Yeni bir rehber yılında şu iki dosyayı da güncelleyin:
 
 1. Repoyu GitHub'a gönderin. Repo adı `michelin-turkiye-harita` olmalı. Başka bir ad kullanırsanız `vite.config.ts` içindeki `base` değerini değiştirin.
 2. GitHub'da **Settings → Pages → Source** alanını **GitHub Actions** yapın.
-3. `main` dalına her gönderimde `.github/workflows/deploy.yml` testleri çalıştırır, siteyi derler ve yayınlar.
+3. CARTO anahtarını `CARTO_KEY` adıyla bir repository secret olarak ekleyin: `gh secret set CARTO_KEY`.
+4. `main` dalına her gönderimde `.github/workflows/deploy.yml` testleri çalıştırır, siteyi derler ve yayınlar.
+
+`VITE_` ile başlayan değerler derlenen JavaScript dosyasına yazılır. Siteyi açan herkes anahtarı görebilir. Bu yüzden CARTO panelinde anahtarı sitenizin alan adıyla sınırlayın.
 
 ## Yapı
 
-- Vite + TypeScript, çatı yok.
-- Harita: Leaflet ve leaflet.markercluster. Zemin: Esri World Light Gray.
+- Vite + TypeScript, çatı yok. Testler: Vitest ve jsdom.
+- Harita: Leaflet ve leaflet.markercluster. Zemin: CARTO Positron (Retina döşemeleri). Anahtar yoksa Esri World Light Gray.
 - Yıldızlı restoranlar hiç gruplanmaz. Bib Gourmand ve Tavsiye pinleri uzak zoomda gruplanır.
+- Paylaşım görseli tarayıcıda bir `canvas` ile çizilir. Michelin görsel sunucusu CORS izni vermediği için görselde restoran fotoğrafı yoktur.
+
+| Dosya | Ne yapar |
+|-------|----------|
+| `src/map.ts` | Harita, pinler, konum ve bir restorana gitme. |
+| `src/list.ts` | Liste kartları ve harita sırası. |
+| `src/search.ts` | Arama ve Türkçe harf eşleştirme. |
+| `src/visited.ts` | "Gittim" işaretlerini saklar. |
+| `src/share.ts` | Paylaşım görseli ve paylaşım penceresi. |
 
 ## Türkiye haritası
 
-Harita kendi Türkiye şeklimizi `public/data/turkey.json` dosyasından çizer. Dosyada 81 ilin sınırı vardır. Sokak katmanı yalnızca zoom 11 ve üstünde açılır.
+Harita kendi Türkiye şeklimizi `public/data/turkey.json` dosyasından çizer. Dosyada 81 ilin sınırı vardır. Beyaz Türkiye şekli zoom 10'da kaybolur ve sokak haritası tam görünür. Paylaşım görselindeki harita da bu dosyadan çizilir.
 
 - Kaynak: [geoBoundaries](https://www.geoboundaries.org/) `gbOpen/TUR/ADM1`, basitleştirilmiş sürüm.
 - Veri: OpenStreetMap. Lisans: CC BY-SA 2.0.
