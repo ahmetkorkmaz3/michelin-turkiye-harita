@@ -1327,6 +1327,33 @@ body.modal-open { overflow: hidden; }
   .chip__count { font-size: 11px; }
 }
 
+/* A wide screen (1180 px and up): the filters move to the top, left of the legend button.
+   The red space at the bottom is then only a thin frame. */
+@media (min-width: 1180px) {
+  :root { --frame-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .hero {
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: 'title dock button' 'count dock button';
+  }
+  .dock {
+    grid-area: dock;
+    position: static;
+    height: auto;
+    width: auto;
+    transform: none;
+  }
+  .legend-button { white-space: nowrap; }
+}
+
+/* Not enough room for the full names: the chips use the short names ("2 Yıldız", "Bib", "Tavsiye"). */
+@media (min-width: 1180px) and (max-width: 1439px) {
+  /* The full name stays for screen readers. */
+  .chip__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .chip__short { display: inline; }
+  .hero__brand { white-space: nowrap; }
+  .hero__unofficial-long { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
