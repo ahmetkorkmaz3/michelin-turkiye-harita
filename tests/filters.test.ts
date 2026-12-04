@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { countByCategory, toggle, renderFilters } from '../src/filters';
+import { countByCategory, toggle, pick, renderFilters } from '../src/filters';
 import type { Category } from '../src/types';
 import { restaurant } from './fixtures';
 
@@ -29,24 +29,47 @@ describe('toggle', () => {
   });
 });
 
-describe('renderFilters', () => {
-  it('makes four pressed buttons with label and count', () => {
-    const el = document.createElement('nav');
-    renderFilters(el, counts, () => {});
-    const buttons = el.querySelectorAll('button');
-    expect(buttons).toHaveLength(4);
-    expect(buttons[2].textContent).toContain('Bib Gourmand');
-    expect(buttons[2].textContent).toContain('2');
-    buttons.forEach((b) => expect(b.getAttribute('aria-pressed')).toBe('true'));
+describe('pick', () => {
+  it('shows only the tapped category when all show', () => {
+    expect(pick(new Set(), 'bib')).toEqual(new Set(['bib']));
   });
+  it('adds a second category, and takes it away on a second tap', () => {
+    const two = pick(new Set<Category>(['bib']), 'one-star');
+    expect(two).toEqual(new Set(['bib', 'one-star']));
+    expect(pick(two, 'one-star')).toEqual(new Set(['bib']));
+  });
+  it('goes back to all when the last category goes away or every category is on', () => {
+    expect(pick(new Set<Category>(['bib']), 'bib').size).toBe(0);
+    expect(pick(new Set<Category>(['two-stars', 'one-star', 'bib']), 'recommended').size).toBe(0);
+  });
+});
 
-  it('reports an empty set when every button is off and keeps the counts', () => {
+describe('renderFilters', () => {
+  const setup = () => {
     const el = document.createElement('nav');
     const onChange = vi.fn();
     renderFilters(el, counts, onChange);
-    el.querySelectorAll('button').forEach((b) => b.click());
-    expect(onChange).toHaveBeenLastCalledWith(new Set());
-    expect(el.querySelectorAll('button')[2].textContent).toContain('2');
-    expect(el.querySelectorAll('button')[2].getAttribute('aria-pressed')).toBe('false');
+    return { el, onChange, buttons: el.querySelectorAll('button') };
+  };
+
+  it('makes an "all" button and four category buttons, with "all" on', () => {
+    const { buttons } = setup();
+    expect(buttons).toHaveLength(5);
+    expect(buttons[0].textContent).toContain('Tümü');
+    expect(buttons[0].textContent).toContain('4');
+    expect(buttons[3].textContent).toContain('Bib Gourmand');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    [1, 2, 3, 4].forEach((i) => expect(buttons[i].getAttribute('aria-pressed')).toBe('false'));
+  });
+
+  it('shows only the tapped category, then all again from the "all" button', () => {
+    const { buttons, onChange } = setup();
+    buttons[3].click();
+    expect(onChange).toHaveBeenLastCalledWith(new Set(['bib']));
+    expect(buttons[3].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    buttons[0].click();
+    expect(onChange).toHaveBeenLastCalledWith(new Set(['two-stars', 'one-star', 'bib', 'recommended']));
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
   });
 });

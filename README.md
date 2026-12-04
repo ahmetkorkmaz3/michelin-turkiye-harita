@@ -12,8 +12,8 @@
 - **Liste.** Haritanın yanındaki liste tüm restoranları gösterir: önce haritada görünenler, sonra diğerleri en yakından uzağa. Bir karta tıklayınca harita o restorana gider. İkinci tıklama detayları açar.
 - **Arama.** Arama kutusu ad, şehir, mutfak ve kategori içinde arar. Türkçe harfler olmadan da bulur: "sisci" yazınca "Şişçi" çıkar.
 - **Gittim işareti.** Gittiğiniz restoranları işaretleyebilirsiniz. İşaretler haritada yeşil bir tik olarak görünür. "Gittiklerim" sekmesi yalnızca işaretli restoranları gösterir. İşaretler yalnızca tarayıcınızda (`localStorage`) kalır.
-- **Paylaşım görseli.** "Haritanı paylaş" düğmesi X (1200×675) ve Instagram hikâyesi (1080×1920) için bir görsel çizer. Görselde gittiğiniz restoranların haritası ve sayıları vardır.
-- **Kategori filtresi.** Alttaki düğmeler İki Yıldız, Bir Yıldız, Bib Gourmand ve Michelin'in Tavsiyesi kategorilerini açar ve kapatır.
+- **Paylaşım görseli.** "Haritanı paylaş" düğmesi X (1200×675) ve Instagram hikâyesi (1080×1920) için bir görsel çizer. Görselde gittiğiniz restoranların haritası ve sayıları vardır. Düğme, ilk restoranı işaretleyince listenin altında çıkar. "X'te paylaş" düğmesi telefonda paylaşım menüsünü açar: görsel ve metin X uygulamasına birlikte gider. Bilgisayarda görseli panoya kopyalar ve X'i metinle açar. Kullanıcı görseli gönderiye yapıştırır.
+- **Kategori filtresi.** Başta "Tümü" seçilidir. Bir kategoriye basınca harita ve liste yalnızca o kategoriyi gösterir. Başka bir kategoriye basınca o kategori de eklenir. "Tümü" düğmesi bütün restoranları yeniden gösterir.
 
 Bu site ticari değildir ve resmî bir MICHELIN sitesi değildir. Veri ve görseller MICHELIN Rehberi'ne aittir.
 
