@@ -14,6 +14,8 @@ interface PinMarker extends L.Marker {
   restaurant: Restaurant;
 }
 
+const isActivateKey = (e: KeyboardEvent): boolean => e.key === 'Enter' || e.key === ' ';
+
 function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker {
   const size = isStarred(r.category) ? 48 : 40;
   const marker = L.marker([r.lat, r.lng], {
@@ -25,6 +27,9 @@ function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker
   }) as PinMarker;
   marker.restaurant = r;
   marker.on('click', () => onSelect(r));
+  marker.on('keypress', (e: L.LeafletKeyboardEvent) => {
+    if (isActivateKey(e.originalEvent)) onSelect(r);
+  });
   return marker;
 }
 
@@ -62,6 +67,11 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
     maxClusterRadius: 50,
     spiderfyOnMaxZoom: true,
   }).addTo(map);
+  // Enter on a focused cluster zooms into it, like a click.
+  clustered.on('clusterkeypress', (e: L.LeafletEvent) => {
+    const ev = e as L.LeafletEvent & { layer: L.MarkerCluster; originalEvent: KeyboardEvent };
+    if (isActivateKey(ev.originalEvent)) ev.layer.zoomToBounds({ padding: [24, 24] });
+  });
 
   const bounds = L.latLngBounds(data.map((r) => [r.lat, r.lng] as L.LatLngTuple));
   if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
