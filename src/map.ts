@@ -17,7 +17,7 @@ interface PinMarker extends L.Marker {
 const isActivateKey = (e: KeyboardEvent): boolean => e.key === 'Enter' || e.key === ' ';
 
 function makeMarker(r: Restaurant, onSelect: (r: Restaurant) => void): PinMarker {
-  const size = isStarred(r.category) ? 48 : 40;
+  const size = r.category === 'two-stars' ? 60 : isStarred(r.category) ? 52 : 42;
   const marker = L.marker([r.lat, r.lng], {
     icon: L.divIcon({ html: pinHtml(r), className: 'pin-icon', iconSize: [size, size] }),
     keyboard: true,
@@ -38,9 +38,9 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
   const cat = clusterCategory(children.map((m) => m.restaurant.category));
   const count = cluster.getChildCount();
   return L.divIcon({
-    html: `<div class="cluster" style="--c:${categoryInfo(cat).color}"><span>${count}</span></div>`,
+    html: `<div class="cluster cluster--${cat}" style="--c:${categoryInfo(cat).color}"><span>${count}</span></div>`,
     className: 'cluster-icon',
-    iconSize: [42, 42],
+    iconSize: [56, 56],
   });
 }
 
@@ -50,10 +50,12 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
   const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
   L.tileLayer(`${esri}/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
     attribution: 'Zemin &copy; Esri, HERE, Garmin, &copy; OpenStreetMap katkıcıları',
+    className: 'tiles-base',
     maxNativeZoom: 16,
     maxZoom: 18,
   }).addTo(map);
   L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
+    className: 'tiles-labels',
     maxNativeZoom: 16,
     maxZoom: 18,
     pane: 'overlayPane',
@@ -74,8 +76,14 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
   });
 
   const bounds = L.latLngBounds(data.map((r) => [r.lat, r.lng] as L.LatLngTuple));
-  if (bounds.isValid()) map.fitBounds(bounds, { padding: [24, 24] });
-  else map.setView([39.0, 35.0], 6);
+  if (bounds.isValid()) {
+    // Keep the pins clear of the floating title card and filter dock.
+    const narrow = el.clientWidth < 900;
+    map.fitBounds(bounds, {
+      paddingTopLeft: narrow ? [8, 100] : [40, 140],
+      paddingBottomRight: narrow ? [8, 80] : [40, 110],
+    });
+  } else map.setView([39.0, 35.0], 6);
 
   return {
     setVisible(cats) {

@@ -19,8 +19,8 @@ export function toggle(active: Set<Category>, c: Category): Set<Category> {
 const ICONS: Record<Category, string> = {
   'two-stars': '✱✱',
   'one-star': '✱',
-  bib: 'B',
-  recommended: '●',
+  bib: '☺',
+  recommended: '❦',
 };
 
 /** Draws one chip for each category. Every chip starts on. */

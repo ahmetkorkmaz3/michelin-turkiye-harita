@@ -15,10 +15,10 @@ export function renderModal(r: Restaurant): HTMLElement {
   const cat = categoryInfo(r.category);
   const meta = [r.price, r.cuisine].filter(Boolean).join(' · ');
   const gallery = r.images.length
-    ? `<div class="gallery">${r.images
+    ? `<div class="modal__hero"><div class="gallery">${r.images
         .slice(0, 5)
-        .map((u) => `<img src="${escapeHtml(thumb(u, 1000))}" alt="${escapeHtml(r.name)}" loading="lazy">`)
-        .join('')}</div>`
+        .map((u, i) => `<img src="${escapeHtml(thumb(u, 1000))}" alt="${escapeHtml(r.name)}" loading="${i === 0 ? 'eager' : 'lazy'}">`)
+        .join('')}</div><svg class="modal__wave" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40V22C60 2 120 2 200 18s150 18 200-4v26z"/></svg></div>`
     : '';
 
   const el = document.createElement('div');
@@ -28,7 +28,7 @@ export function renderModal(r: Restaurant): HTMLElement {
   el.setAttribute('aria-labelledby', 'modal-title');
   el.innerHTML = `
     <article class="modal__card modal__card--${r.category}">
-      <button type="button" class="modal__close" aria-label="Kapat">×</button>
+      <button type="button" class="modal__close" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       ${gallery}
       <div class="modal__body">
         <div class="modal__tags">
@@ -38,7 +38,7 @@ export function renderModal(r: Restaurant): HTMLElement {
         <h2 class="modal__title" id="modal-title">${escapeHtml(r.name)}</h2>
         <p class="modal__city">${escapeHtml(r.city)}</p>
         ${meta ? `<p class="modal__meta">${escapeHtml(meta)}</p>` : ''}
-        <a class="modal__link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">Michelin Rehberi'nde gör →</a>
+        <a class="modal__link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer"><span>Michelin Rehberi'nde gör</span><span class="modal__arrow" aria-hidden="true">→</span></a>
       </div>
     </article>`;
   el.addEventListener('click', (e) => {

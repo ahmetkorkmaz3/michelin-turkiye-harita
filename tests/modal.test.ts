@@ -15,12 +15,12 @@ describe('renderModal', () => {
     expect(text).toContain('₺₺₺ · Akdeniz Mutfağı');
   });
 
-  it('shows at most five lazy images at w=1000', () => {
+  it('shows at most five images at w=1000, the first one eager', () => {
     const list = renderModal(restaurant({ images: imgs(7) })).querySelectorAll('.gallery img');
     expect(list).toHaveLength(5);
-    list.forEach((img) => {
+    list.forEach((img, i) => {
       expect(img.getAttribute('src')).toContain('w=1000');
-      expect(img.getAttribute('loading')).toBe('lazy');
+      expect(img.getAttribute('loading')).toBe(i === 0 ? 'eager' : 'lazy');
     });
   });
 

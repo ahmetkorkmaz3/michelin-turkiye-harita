@@ -3,22 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#BA0B2F" />
+    <meta name="theme-color" content="#F4EADF" />
     <meta name="description" content="2027 MICHELIN Rehberi Türkiye seçkisindeki 286 restoran tek bir haritada: İki Yıldız, Bir Yıldız, Bib Gourmand ve Michelin'in Tavsiyesi." />
     <title>MICHELIN Rehberi Türkiye 2027 Haritası</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..800,100;1,9..144,400..700,100&family=DM+Sans:opsz,wght@9..40,400..700&display=swap"
+    />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand__mark" aria-hidden="true">✱</span>
-        <div>
-          <h1 class="brand__title">MICHELIN Rehberi Türkiye <span>2027</span></h1>
-          <p class="brand__count" id="count"></p>
-        </div>
-      </div>
-      <nav class="filters" id="filters" aria-label="Kategori filtresi"></nav>
-    </header>
     <main id="map" aria-label="Restoran haritası"></main>
+
+    <div class="aura" aria-hidden="true">
+      <span class="aura__blob aura__blob--a"></span>
+      <span class="aura__blob aura__blob--b"></span>
+    </div>
+
+    <header class="hero">
+      <span class="hero__mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M32 4c5 9 6 14 4 20 6-2 11-1 20 4-9 5-14 6-20 4 2 6 1 11-4 20-5-9-6-14-4-20-6 2-11 1-20-4 9-5 14-6 20-4-2-6-1-11 4-20z"/></svg>
+      </span>
+      <div class="hero__text">
+        <p class="hero__eyebrow">MICHELIN Rehberi · 2027</p>
+        <h1 class="hero__title">Türkiye’nin <em>sofrası</em></h1>
+        <p class="hero__count" id="count"></p>
+      </div>
+    </header>
+
+    <nav class="dock" id="filters" aria-label="Kategori filtresi"></nav>
+
     <footer class="credit">Veri ve görseller: <a href="https://guide.michelin.com/tr/tr/selection/turkey/restaurants" target="_blank" rel="noopener noreferrer">MICHELIN Rehberi</a>. Resmî bir site değildir.</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
