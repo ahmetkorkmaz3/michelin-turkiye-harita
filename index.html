@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#DCEBE4" />
+    <meta name="theme-color" content="#B3102B" />
     <meta name="description" content="2027 MICHELIN Rehberi Türkiye seçkisindeki 286 restoran tek bir haritada: İki Yıldız, Bir Yıldız, Bib Gourmand ve Michelin'in Tavsiyesi." />
     <title>MICHELIN Rehberi Türkiye 2027 Haritası</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,11 +16,6 @@
   <body>
     <main id="map" aria-label="Restoran haritası"></main>
 
-    <div class="aura" aria-hidden="true">
-      <span class="aura__blob aura__blob--a"></span>
-      <span class="aura__blob aura__blob--b"></span>
-    </div>
-
     <header class="hero">
       <h1 class="hero__title">
         <span class="hero__brand"><span class="hero__star" aria-hidden="true">✱</span>MICHELIN Rehberi</span>
@@ -29,9 +24,29 @@
       <p class="hero__count" id="count"></p>
     </header>
 
+    <aside class="list" aria-label="Restoranlar">
+      <div class="list__top">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <span class="visually-hidden">Restoran ara</span>
+          <input id="search" type="search" placeholder="Restoran, şehir, mutfak ara" autocomplete="off" enterkeyhint="search" />
+        </label>
+        <div class="list__tabs" role="group" aria-label="Liste">
+          <button type="button" class="list__tab" data-tab="all" aria-pressed="true">Tümü</button>
+          <button type="button" class="list__tab" data-tab="visited" aria-pressed="false">Gittiklerim <span class="list__tab-count" id="visited-count">0</span></button>
+        </div>
+      </div>
+      <div class="list__items" id="list-items"></div>
+      <div class="share-bar" id="share-bar"></div>
+    </aside>
+
+    <button type="button" class="view-toggle" id="view-toggle" aria-pressed="false">
+      <span class="view-toggle__label">Liste</span>
+      <span class="view-toggle__count"></span>
+    </button>
+
     <nav class="dock" id="filters" aria-label="Kategori filtresi"></nav>
 
-    <footer class="credit">Veri ve görseller: <a href="https://guide.michelin.com/tr/tr/selection/turkey/restaurants" target="_blank" rel="noopener noreferrer">MICHELIN Rehberi</a>. Resmî bir site değildir.</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
