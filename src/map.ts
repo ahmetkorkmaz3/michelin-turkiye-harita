@@ -75,12 +75,16 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
       attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap',
       className: 'tiles-base',
       minZoom,
+      updateWhenIdle: false,
+      keepBuffer: 6,
       maxNativeZoom: 16,
       maxZoom: 18,
     }),
     L.tileLayer(`${esri}/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`, {
       className: 'tiles-labels',
       minZoom,
+      updateWhenIdle: false,
+      keepBuffer: 6,
       maxNativeZoom: 16,
       maxZoom: 18,
       pane: 'overlayPane',
@@ -103,6 +107,9 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
     showCoverageOnHover: false,
     maxClusterRadius: 50,
     spiderfyOnMaxZoom: true,
+    // 286 pins are few. Keep them all on the page, so a pan does not remove
+    // and add them again (that replays the pop-in and looks like a reload).
+    removeOutsideVisibleBounds: false,
   }).addTo(map);
   // Enter on a focused cluster zooms into it, like a click.
   clustered.on('clusterkeypress', (e: L.LeafletEvent) => {
@@ -120,6 +127,8 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
     });
   } else map.setView([39.0, 35.0], 6);
   syncZoom();
+  // Pins pop in once, on the first load. After that, new pins from a zoom show at once.
+  window.setTimeout(() => el.classList.add('map--ready'), 1200);
 
   return {
     addLand(geo) {
@@ -131,6 +140,9 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
 
       L.geoJSON(geo, {
         pane: 'land',
+        // Draw the land far past the screen edge, so a pan does not show empty sea.
+        // Leaflet passes this option to each polygon. The GeoJSON type does not list it.
+        ...({ renderer: L.svg({ pane: 'land', padding: 1.5 }) } as L.PathOptions),
         style: () => ({ className: 'province', weight: 1, fillOpacity: 1 }),
         onEachFeature: (f, layer) => {
           const name = String(f.properties?.name ?? '');

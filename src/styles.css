@@ -98,9 +98,14 @@ body::after {
 #map[data-zoom='9'] .province-label,
 #map[data-zoom='10'] .province-label { display: block; }
 
-/* Street tiles, only when zoomed in: same soft colours. */
+/* Street tiles, only when zoomed in. In these tiles the streets are white on grey.
+   The filter turns land and water white and the streets light grey. The tiles are
+   then multiplied over our own cream land and mint sea, so the colours stay the same
+   and the streets show as soft lines. */
+.map--own .leaflet-tile-pane { mix-blend-mode: multiply; }
+.map--own .tiles-base { filter: grayscale(1) invert(1) contrast(0.4) brightness(3); }
 .tiles-base { filter: sepia(0.5) hue-rotate(130deg) saturate(1.1) brightness(1.04) contrast(0.9); }
-.tiles-labels { filter: sepia(0.6) hue-rotate(-15deg) saturate(1.4) brightness(0.9); opacity: 0.85; }
+.tiles-labels { filter: sepia(0.6) hue-rotate(-15deg) saturate(1.4) brightness(0.9); opacity: 0.85; mix-blend-mode: multiply; }
 
 /* Soft warm light in the corners of the screen */
 .aura {
@@ -402,6 +407,10 @@ body::after {
   0% { transform: scale(1); opacity: 0.6; }
   70%, 100% { transform: scale(1.5); opacity: 0; }
 }
+
+/* After the first load, pins and clusters show at once, with no pop-in. */
+.map--ready .pin,
+.map--ready .cluster { animation: none; }
 
 @keyframes pop {
   from { transform: scale(0.2) translateY(8px); opacity: 0; }
