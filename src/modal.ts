@@ -45,7 +45,7 @@ export function renderModal(r: Restaurant): HTMLElement {
         <p class="modal__city">${escapeHtml(cityName(r.city))}</p>
         <p class="modal__about">${escapeHtml(describe(r))}</p>
         ${meta ? `<p class="modal__meta">${escapeHtml(meta)}</p>` : ''}
-        <a class="modal__link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer"><span>Michelin Rehberi'nde gör</span><span class="modal__arrow" aria-hidden="true">→</span></a>
+        <a class="modal__link" href="${escapeHtml(r.url)}" title="${escapeHtml(r.name)}: MICHELIN Rehberi sayfası" target="_blank" rel="noopener noreferrer"><span>Michelin Rehberi'nde gör</span><span class="modal__arrow" aria-hidden="true">→</span></a>
       </div>`,
   );
   if (many) wireGallery(el, images.length);
@@ -94,9 +94,13 @@ function wireGallery(el: HTMLElement, total: number): void {
 
   prev.addEventListener('click', () => go(index - 1));
   next.addEventListener('click', () => go(index + 1));
-  track.addEventListener('scroll', () => {
-    if (track.clientWidth) show(Math.round(track.scrollLeft / track.clientWidth));
-  });
+  track.addEventListener(
+    'scroll',
+    () => {
+      if (track.clientWidth) show(Math.round(track.scrollLeft / track.clientWidth));
+    },
+    { passive: true },
+  );
   el.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') go(index - 1);
     if (e.key === 'ArrowRight') go(index + 1);

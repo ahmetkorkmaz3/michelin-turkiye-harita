@@ -10,11 +10,12 @@ import type { Box } from './list';
 import { matches } from './search';
 import { loadVisited, saveVisited, toggleVisited } from './visited';
 import { openShareDialog, shareUrl } from './share';
-import { readUrl, sharedMapUrl, writeUrl } from './url';
+import { readQuery, readUrl, sharedMapUrl, writeUrl } from './url';
 import { loadCloudflare } from './analytics';
 
 // Only the built site counts visits, so local work does not show in the panel.
-if (import.meta.env.PROD) loadCloudflare();
+// The beacon waits for the load event: the first paint does not need it (SEO rule PERF-17).
+if (import.meta.env.PROD) window.addEventListener('load', () => loadCloudflare(), { once: true });
 
 async function start(): Promise<void> {
   const mapEl = document.getElementById('map')!;
@@ -62,7 +63,9 @@ async function start(): Promise<void> {
   let items: Restaurant[] = [];
   let inViewCount = 0;
   let selectedId: string | null = null;
-  let query = '';
+  // A search from the link (?q=…): the search box of the 404 page and the SearchAction in the JSON-LD use it.
+  let query = readQuery(location.search);
+  searchEl.value = query;
   let onlyVisited = shared !== null;
   // After the map flies to a card, the list sorts again and shows that card.
   let scrollToSelected = false;
@@ -288,6 +291,8 @@ async function start(): Promise<void> {
   );
   mountLegendButton(document.querySelector('.hero')!, counts);
   if (first) open(first, true);
+  // A search from the link shows its results: on a phone the list comes in front of the map.
+  if (query) showList(true);
   // Clean the link: unknown restaurants and bad parts go away.
   replaceUrl();
 }

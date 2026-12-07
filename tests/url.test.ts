@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { decodeVisited, encodeVisited, readUrl, sharedMapUrl, writeUrl } from '../src/url';
+import { decodeVisited, encodeVisited, readQuery, readUrl, sharedMapUrl, writeUrl } from '../src/url';
+
+describe('readQuery', () => {
+  it('reads the search text of the link', () => {
+    expect(readQuery('?q=%C5%9Fi%C5%9F%C3%A7i%20')).toBe('şişçi');
+  });
+  it('gives an empty text when the link has no search', () => {
+    expect(readQuery('?kategori=bib')).toBe('');
+  });
+});
 
 describe('encodeVisited and decodeVisited', () => {
   it('give back the same ids', () => {
