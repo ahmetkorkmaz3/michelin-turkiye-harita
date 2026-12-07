@@ -46,6 +46,9 @@ export function readUrl(search: string): UrlState {
   };
 }
 
+/** The search text of a link (?q=…), or an empty text. The key is the one the SearchAction in index.html uses. */
+export const readQuery = (search: string): string => (new URLSearchParams(search).get('q') ?? '').trim();
+
 /** The query text for a state. Keys with no value stay out, so a plain visit has a plain link. */
 export function writeUrl(state: UrlState): string {
   const q = new URLSearchParams();

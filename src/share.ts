@@ -507,7 +507,7 @@ export function openShareDialog(input: ShareInput): void {
       ? `<strong>Görsel kopyalandı.</strong> X'te gönderinin içine tıklayın ve <kbd>${paste}</kbd> ile görseli yapıştırın.`
       : "<strong>Görsel indirildi.</strong> X'te gönderideki görsel simgesine basın ve indirilen görseli seçin.";
     // The browser can stop the new tab. Then the user opens X from a link.
-    const link = win ? '' : ` <a href="${xIntent()}" target="_blank" rel="noopener">X'i aç</a>`;
+    const link = win ? '' : ` <a href="${xIntent()}" title="X'te gönderi yaz" target="_blank" rel="nofollow noopener">X'i aç</a>`;
     hint.innerHTML = how + link;
     hint.classList.add('is-done');
   };

@@ -43,7 +43,7 @@ export const CLOSE_ZOOM = 10;
 /** Turkey with some sea around it. The map does not go outside this box. */
 const TURKEY_BOX = L.latLngBounds([33.4, 23.0], [44.2, 47.5]);
 
-const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap telif hakkı" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
 /** The base map. CARTO Positron is a calm grey map, sharp on Retina screens ({r}).
     It needs a key (VITE_CARTO_KEY). Without a key, the map uses the Esri light grey map. */
@@ -55,7 +55,7 @@ function baseLayers(key: string | undefined): L.TileLayer[] {
     return [
       L.tileLayer(carto('light_nolabels'), {
         ...common,
-        attribution: `${OSM}, &copy; <a href="https://carto.com/attribution/" target="_blank" rel="noopener noreferrer">CARTO</a>`,
+        attribution: `${OSM}, &copy; <a href="https://carto.com/attribution/" title="CARTO harita kaynakları" target="_blank" rel="noopener noreferrer">CARTO</a>`,
         className: 'tiles-base',
       }),
       // Names only when zoomed in. Zoomed out, they cover the pins.
@@ -134,7 +134,7 @@ export function createMap(el: HTMLElement, data: Restaurant[], onSelect: (r: Res
   const locateButton = addLocateControl(map, () => api.locate());
   map.attributionControl.setPrefix(false);
   map.attributionControl.addAttribution(
-    'Veri ve görseller: <a href="https://guide.michelin.com/tr/tr/selection/turkey/restaurants" target="_blank" rel="noopener noreferrer">MICHELIN Rehberi</a>. Resmî bir site değildir',
+    'Veri ve görseller: <a href="https://guide.michelin.com/tr/tr/selection/turkey/restaurants" title="MICHELIN Rehberi Türkiye restoranları" target="_blank" rel="noopener noreferrer">MICHELIN Rehberi</a>. Resmî bir site değildir',
   );
 
   // Order, bottom to top: base map, dim layer and white Turkey, names, pins.
